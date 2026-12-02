@@ -1,8 +1,28 @@
 import { create } from 'zustand'
 import type { VaultStatus } from '../../shared/api'
 import type { Language } from '../../shared/types'
-import type { OpenSessionRequest, SessionEvent, SessionTarget, VaultData } from '../../shared/types'
+import type {
+  OpenSessionRequest,
+  PaneLayout,
+  SessionEvent,
+  SessionTarget,
+  VaultData,
+  Workspace
+} from '../../shared/types'
+import { newId } from '../../shared/merge'
 import { api, bridge, errMsg } from './api'
+
+/** Imperative handle each mounted terminal registers (palette, snippets, broadcast). */
+export interface TerminalHandle {
+  paste(text: string): void
+  focus(): void
+  search(term: string, backwards?: boolean): void
+  clear(): void
+}
+export const terminals = new Map<string, TerminalHandle>()
+
+export const MAX_PANES = 6
+export type SidePanel = 'stats' | 'containers'
 
 export type View =
   | 'hosts'
@@ -24,6 +44,7 @@ export interface Pane {
   target: SessionTarget
   status: SessionStatus
   message?: string
+  recording?: boolean
 }
 
 export interface Tab {
@@ -32,6 +53,8 @@ export interface Tab {
   /** Index of the pane that receives snippets / keyboard focus. */
   focused: number
   sftp?: { hostId: string }
+  layout?: PaneLayout
+  side?: SidePanel
 }
 
 export type PendingRequest = Extract<SessionEvent, { requestId: string }>
@@ -68,6 +91,12 @@ interface State {
   setActiveTab(id: string | null): void
   focusPane(tabId: string, index: number): void
   toggleSftp(tabId: string): void
+  toggleSide(tabId: string, panel: SidePanel): void
+  setLayout(tabId: string, layout: PaneLayout): void
+  movePane(tabId: string, from: number, to: number): void
+  toggleRecording(sessionId: string): Promise<void>
+  saveWorkspace(tabId: string, label: string): Promise<void>
+  openWorkspace(ws: Workspace): Promise<void>
   setHostsGroup(id: string | null): void
   setHostsLayout(layout: HostsLayout): void
   answer(requestId: string, value: unknown): void
@@ -83,6 +112,17 @@ function savedLayout(): HostsLayout {
     return localStorage.getItem(LAYOUT_KEY) === 'cards' ? 'cards' : 'list'
   } catch {
     return 'list'
+  }
+}
+
+const S_REC = {
+  id: {
+    saved: 'Rekaman disimpan. Buka lewat palet perintah: Rekaman.',
+    wsSaved: 'Workspace disimpan'
+  },
+  en: {
+    saved: 'Recording saved. Open it from the command palette: Recordings.',
+    wsSaved: 'Workspace saved'
   }
 }
 
@@ -213,6 +253,7 @@ export const useStore = create<State>((set, get) => ({
                         sessionId: newId,
                         status: 'connecting',
                         message: undefined,
+                        recording: false,
                         ...lastStatus.get(newId)
                       }
                     : p
@@ -239,6 +280,76 @@ export const useStore = create<State>((set, get) => ({
         return hostId ? { ...t, sftp: { hostId } } : t
       })
     })),
+
+  toggleSide: (tabId, panel) =>
+    set((s) => ({
+      tabs: s.tabs.map((t) =>
+        t.id === tabId ? { ...t, side: t.side === panel ? undefined : panel } : t
+      )
+    })),
+
+  setLayout: (tabId, layout) =>
+    set((s) => ({ tabs: s.tabs.map((t) => (t.id === tabId ? { ...t, layout } : t)) })),
+
+  movePane: (tabId, from, to) =>
+    set((s) => ({
+      tabs: s.tabs.map((t) => {
+        if (t.id !== tabId || from === to || !t.panes[from] || !t.panes[to]) return t
+        const panes = [...t.panes]
+        const [p] = panes.splice(from, 1)
+        panes.splice(to, 0, p)
+        return { ...t, panes, focused: to }
+      })
+    })),
+
+  toggleRecording: async (sessionId) => {
+    const pane = get()
+      .tabs.flatMap((t) => t.panes)
+      .find((p) => p.sessionId === sessionId)
+    if (!pane) return
+    try {
+      if (pane.recording) {
+        await api.recordStop(sessionId)
+        get().toast(S_REC[get().lang].saved)
+      } else await api.recordStart(sessionId)
+      set((s) => ({
+        tabs: s.tabs.map((t) => ({
+          ...t,
+          panes: t.panes.map((p) =>
+            p.sessionId === sessionId ? { ...p, recording: !pane.recording } : p
+          )
+        }))
+      }))
+    } catch (err) {
+      get().toast(errMsg(err), 'error')
+    }
+  },
+
+  saveWorkspace: async (tabId, label) => {
+    const tab = get().tabs.find((t) => t.id === tabId)
+    const panes = tab?.panes.filter((p) => p.hostId).map((p) => ({ hostId: p.hostId! })) ?? []
+    if (!tab || !panes.length) return
+    await api.upsert<Workspace>('workspaces', {
+      id: newId(),
+      updatedAt: Date.now(),
+      label,
+      tabs: [{ panes, layout: tab.layout }]
+    })
+    get().toast(S_REC[get().lang].wsSaved)
+  },
+
+  openWorkspace: async (ws) => {
+    for (const wt of ws.tabs) {
+      const [first, ...rest] = wt.panes
+      if (!first) continue
+      await get().openSession({ kind: 'host', hostId: first.hostId })
+      const tabId = get().activeTab
+      if (!tabId) continue
+      if (wt.layout) get().setLayout(tabId, wt.layout)
+      for (const p of rest.slice(0, MAX_PANES - 1))
+        await get().openSession({ kind: 'host', hostId: p.hostId }, { tabId })
+    }
+  },
 
   setHostsGroup: (id) => set({ hostsGroupId: id }),
   setHostsLayout: (layout) => {
@@ -299,7 +410,15 @@ export function initEvents(): void {
         tabs: s.tabs.map((t) => ({
           ...t,
           panes: t.panes.map((p) =>
-            p.sessionId === ev.sessionId ? { ...p, status: ev.status, message: ev.message } : p
+            p.sessionId === ev.sessionId
+              ? {
+                  ...p,
+                  status: ev.status,
+                  message: ev.message,
+                  // The main process stops recording when the session ends.
+                  recording: ev.status === 'closed' || ev.status === 'error' ? false : p.recording
+                }
+              : p
           )
         }))
       }))

@@ -45,6 +45,10 @@ export interface ConnConfig {
   forwardRuleIds?: string[]
   /** 'openssh' runs the system ssh binary (needed for certificates and FIDO2 sk-keys). */
   engine?: 'builtin' | 'openssh'
+  /** Forward X11 to the local X server (built-in engine). */
+  x11Forwarding?: boolean
+  /** Ask before sending destructive commands (rm -rf, reboot, DROP TABLE, ...). */
+  confirmDangerous?: boolean
 }
 
 export const CONFIG_KEYS: (keyof ConnConfig)[] = [
@@ -69,7 +73,9 @@ export const CONFIG_KEYS: (keyof ConnConfig)[] = [
   'moshCommand',
   'logSession',
   'forwardRuleIds',
-  'engine'
+  'engine',
+  'x11Forwarding',
+  'confirmDangerous'
 ]
 
 export interface Group extends Entity {
@@ -86,7 +92,19 @@ export interface Host extends Entity {
   tags: string[]
   config: ConnConfig
   serial?: { path: string; baudRate: number }
-  source?: { kind: 'aws' | 'azure' | 'digitalocean' | 'proxmox' | 'sshconfig'; ref: string }
+  source?: {
+    kind:
+      | 'aws'
+      | 'azure'
+      | 'digitalocean'
+      | 'proxmox'
+      | 'sshconfig'
+      | 'putty'
+      | 'mobaxterm'
+      | 'securecrt'
+      | 'csv'
+    ref: string
+  }
   lastConnectedAt?: number
   /** Distro id from the server's /etc/os-release (ubuntu, debian, ...), detected on connect. */
   os?: string
@@ -147,13 +165,15 @@ export interface SnippetPackage extends Entity {
   label: string
 }
 
+export type PaneLayout = 'grid' | 'cols' | 'rows'
+
 export interface WorkspacePane {
   hostId: string
 }
 
 export interface Workspace extends Entity {
   label: string
-  tabs: { panes: WorkspacePane[] }[]
+  tabs: { panes: WorkspacePane[]; layout?: PaneLayout }[]
 }
 
 export interface ProxmoxServer extends Entity {
@@ -169,6 +189,8 @@ export interface ProxmoxServer extends Entity {
   fingerprint?: string
   /** Saved host used when opening an SSH session to a node. */
   sshHostId?: string
+  /** SSH port used when no saved host is chosen (default 22). */
+  sshPort?: number
 }
 
 export interface HistoryEntry extends Entity {
@@ -220,6 +242,8 @@ export interface Settings {
   lockOnSleep: boolean
   sync: SyncSettings
   ai: { enabled: boolean; apiKey: string; model: string }
+  /** Offer the hybrid post-quantum key exchange (mlkem768x25519-sha256) first. */
+  pqKex: boolean
 }
 
 export type Language = 'id' | 'en'
@@ -293,7 +317,8 @@ export const DEFAULT_SETTINGS: Settings = {
   autoLockMinutes: 15,
   lockOnSleep: true,
   sync: { enabled: false, serverUrl: '', token: '' },
-  ai: { enabled: false, apiKey: '', model: 'claude-sonnet-5-5' }
+  ai: { enabled: false, apiKey: '', model: 'claude-sonnet-5-5' },
+  pqKex: true
 }
 
 export function emptyVault(): VaultData {
@@ -345,8 +370,8 @@ export type SessionEvent =
     }
 
 export type SessionTarget =
-  | { kind: 'host'; hostId: string }
-  | { kind: 'adhoc'; host: Partial<Host> }
+  | { kind: 'host'; hostId: string; command?: string; label?: string }
+  | { kind: 'adhoc'; host: Partial<Host>; command?: string; label?: string }
   | { kind: 'proxmox'; serverId: string; node: string; vmType?: 'qemu' | 'lxc'; vmid?: number }
   | { kind: 'multiplayer'; invite: string }
 
@@ -389,4 +414,40 @@ export interface PveResource {
   uptime?: number
   template?: number
   tags?: string
+}
+
+/** Live resource usage of a connected Linux host. */
+export interface HostStats {
+  /** Percent busy across all cores since the previous sample (absent on the first one). */
+  cpu?: number
+  cores?: number
+  load: number[]
+  mem: { total: number; available: number }
+  swap: { total: number; free: number }
+  disk?: { size: number; used: number; mount: string }
+  uptime: number
+  /** Bytes per second since the previous sample. */
+  net?: { rx: number; tx: number }
+}
+
+export interface ContainerInfo {
+  runtime: 'docker' | 'podman' | 'kubectl'
+  id: string
+  name: string
+  /** Image for docker/podman, namespace for kubectl. */
+  detail: string
+  status: string
+}
+
+export interface ContainerList {
+  items: ContainerInfo[]
+  /** Runtime → error text, when the tool exists but listing failed (permissions, no cluster). */
+  errors: Partial<Record<ContainerInfo['runtime'], string>>
+}
+
+export interface RecordingInfo {
+  file: string
+  title: string
+  startedAt: number
+  bytes: number
 }

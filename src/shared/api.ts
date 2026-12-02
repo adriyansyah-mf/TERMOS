@@ -1,7 +1,9 @@
 import type {
   CollectionName,
   Entity,
+  ContainerList,
   ForwardStatus,
+  HostStats,
   Language,
   OpenSessionRequest,
   ProxmoxServer,
@@ -9,6 +11,7 @@ import type {
   SessionEvent,
   Settings,
   SftpEntry,
+  RecordingInfo,
   SshKey,
   VaultData
 } from './types'
@@ -171,6 +174,14 @@ export interface TermosApi {
   sessionClose(id: string): void
   sessionAnswer(requestId: string, value: unknown): void
   serialPorts(): { path: string; label: string }[]
+  sessionStats(sessionId: string): HostStats
+  sessionContainers(sessionId: string): ContainerList
+  recordStart(sessionId: string): string
+  recordStop(sessionId: string): string | null
+  recordingList(): RecordingInfo[]
+  recordingRead(file: string): string
+  recordingDelete(file: string): void
+  recordingReveal(file: string): void
 
   keyGenerate(label: string, kind: 'ed25519' | 'rsa' | 'ecdsa', passphrase?: string): SshKey
   keyImportFile(): SshKey | null
@@ -182,6 +193,8 @@ export interface TermosApi {
   ): SshKey
   keyFingerprint(keyId: string): string
   importSshConfig(): ImportResult
+  /** PuTTY reads the registry on Windows; the others ask for a file or folder. Null if cancelled. */
+  importHosts(kind: 'putty' | 'mobaxterm' | 'securecrt' | 'csv'): ImportResult | null
 
   forwardStatus(): ForwardStatus[]
   forwardStart(ruleId: string): void

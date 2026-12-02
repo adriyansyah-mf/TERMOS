@@ -31,6 +31,10 @@ const S = {
     moshCommandHint: 'Default: mosh',
     useAgent: 'Pakai SSH agent',
     agentForwarding: 'Agent forwarding',
+    x11: 'X11 forwarding',
+    x11Hint: 'Butuh X server lokal: VcXsrv/X410 (Windows), XQuartz (macOS), atau $DISPLAY (Linux).',
+    confirmDangerous: 'Konfirmasi perintah berbahaya (rm -rf, reboot, DROP TABLE, …)',
+    confirmDangerousHint: 'Otomatis aktif untuk host bertag prod atau production.',
     autoForward: 'Port forwarding otomatis saat terhubung',
     noForwardRules: 'Belum ada aturan untuk host ini (buat di menu Port Forwarding).',
     envVar: 'Environment variable',
@@ -88,6 +92,10 @@ const S = {
     moshCommandHint: 'Default: mosh',
     useAgent: 'Use SSH agent',
     agentForwarding: 'Agent forwarding',
+    x11: 'X11 forwarding',
+    x11Hint: 'Needs a local X server: VcXsrv/X410 (Windows), XQuartz (macOS) or $DISPLAY (Linux).',
+    confirmDangerous: 'Confirm dangerous commands (rm -rf, reboot, DROP TABLE, …)',
+    confirmDangerousHint: 'Always on for hosts tagged prod or production.',
     autoForward: 'Automatic port forwarding when connected',
     noForwardRules: 'No rules for this host yet (create them in the Port Forwarding menu).',
     envVar: 'Environment variable',
@@ -332,7 +340,23 @@ function ConnFields(props: {
               checked={!!c.agentForwarding}
               onChange={(v) => set({ agentForwarding: v || undefined })}
             />
+            {proto === 'ssh' && (
+              <span title={t.x11Hint}>
+                <Check
+                  label={t.x11}
+                  checked={!!c.x11Forwarding}
+                  onChange={(v) => set({ x11Forwarding: v || undefined })}
+                />
+              </span>
+            )}
           </div>
+          <Field label="" hint={t.confirmDangerousHint}>
+            <Check
+              label={t.confirmDangerous}
+              checked={!!c.confirmDangerous}
+              onChange={(v) => set({ confirmDangerous: v || undefined })}
+            />
+          </Field>
           <Field label={t.autoForward}>
             <div className="row wrap">
               {data.forwardRules.filter((r) => !props.selfId || r.hostId === props.selfId)

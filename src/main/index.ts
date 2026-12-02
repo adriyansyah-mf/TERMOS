@@ -147,9 +147,10 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(null)
     protocol.handle('termos', serveRenderer)
     // Termos never needs camera, microphone, location, notifications or any other web
-    // permission. The one exception is the clipboard, for the app's own UI only: the
-    // terminal's copy/paste and the various "copy" buttons go through navigator.clipboard.
-    const CLIPBOARD = new Set(['clipboard-read', 'clipboard-sanitized-write'])
+    // permission. The exceptions, for the app's own UI only: the clipboard (the terminal's
+    // copy/paste and the "copy" buttons use navigator.clipboard) and the file pickers that
+    // trzsz uses to save downloaded files (File System Access API, always user-initiated).
+    const CLIPBOARD = new Set(['clipboard-read', 'clipboard-sanitized-write', 'fileSystem'])
     const isAppOrigin = (url: string | undefined): boolean =>
       !!url &&
       (url.startsWith('termos://app') ||

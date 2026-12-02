@@ -1,12 +1,14 @@
+import { execFile } from 'node:child_process'
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { connect as netConnect, type Socket } from 'node:net'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as pty from 'node-pty'
 import { SerialPort } from 'serialport'
-import type { ClientChannel } from 'ssh2'
+import type { Client, ClientChannel } from 'ssh2'
 import type { Host, OpenSessionRequest, ProxmoxServer, Snippet } from '../../shared/types'
 import { connectSsh, resolveHost, type ResolvedHost } from '../ssh/connect'
+import { setupX11 } from '../ssh/x11'
 import { startHostForwards } from '../forwards'
 import { proxmoxClient } from '../proxmox'
 import { joinShare, parseInvite } from '../sharing'
@@ -83,6 +85,29 @@ function detectOs(conn: Awaited<ReturnType<typeof connectSsh>>, hostId: string):
   })
 }
 
+/** Run a command on its own exec channel and collect its output (stderr folded in). */
+export function execOn(client: Client, command: string, timeoutMs = 15_000): Promise<string> {
+  return new Promise((resolve, reject) => {
+    client.exec(command, (err, ch) => {
+      if (err) return reject(err)
+      let out = ''
+      const timer = setTimeout(() => {
+        ch.close()
+        reject(new Error('timeout'))
+      }, timeoutMs)
+      const add = (d: Buffer): void => {
+        if (out.length < 1_000_000) out += d.toString('utf8')
+      }
+      ch.on('data', add)
+      ch.stderr.on('data', add)
+      ch.on('close', () => {
+        clearTimeout(timer)
+        resolve(out)
+      })
+    })
+  })
+}
+
 // ── SSH (built-in engine) ────────────────────────────────────────────────────
 
 async function sshBackend(
@@ -96,8 +121,10 @@ async function sshBackend(
   const { config } = conn.resolved
   const env: Record<string, string> = {}
   for (const e of config.env ?? []) if (e.key) env[e.key] = e.value
+  const x11 = config.x11Forwarding ? await setupX11(conn.client) : undefined
+  if (x11) ctx.emitData('\x1b[90m→ X11 forwarding\x1b[0m\r\n')
   const stream = await new Promise<ClientChannel>((resolve, reject) =>
-    conn.client.shell({ term: 'xterm-256color', cols, rows }, { env }, (err, ch) =>
+    conn.client.shell({ term: 'xterm-256color', cols, rows }, { env, x11 }, (err, ch) =>
       err ? reject(err) : resolve(ch)
     )
   )
@@ -119,6 +146,7 @@ async function sshBackend(
     startHostForwards(target, conn)
 
   return {
+    exec: (cmd) => execOn(conn.client, cmd),
     write: (data) => stream.write(encode(data)),
     resize: (c, r) => stream.setWindow(r, c, 0, 0),
     close: () => {
@@ -174,6 +202,17 @@ function ptyBackend(
       cleanup?.()
     }
   }
+}
+
+function execLocal(command: string): Promise<string> {
+  return new Promise((resolve, reject) =>
+    execFile(
+      '/bin/sh',
+      ['-c', command],
+      { timeout: 15_000, maxBuffer: 1_000_000 },
+      (err, out, e) => (err && !out ? reject(err) : resolve(String(out) + String(e)))
+    )
+  )
 }
 
 function localShell(): string {
@@ -394,8 +433,13 @@ async function connectHost(
   const r = resolveHost(target)
   const { host, config } = r
   switch (host.protocol) {
-    case 'local':
-      return ptyBackend(ctx, localShell(), [], cols, rows)
+    case 'local': {
+      const b = ptyBackend(ctx, localShell(), [], cols, rows)
+      if (afterConnect) b.write(afterConnect + '\r')
+      // The monitor and container scripts are POSIX sh; Windows shells cannot run them.
+      if (process.platform !== 'win32') b.exec = (cmd) => execLocal(cmd)
+      return b
+    }
     case 'telnet':
       ctx.emitData(`\x1b[90m→ telnet ${host.address}:${config.port ?? 23}\x1b[0m\r\n`)
       return telnetBackend(ctx, host.address, config.port ?? 23, cols, rows, config.charset)
@@ -414,7 +458,7 @@ async function connectHost(
     default:
       if (config.engine === 'openssh') {
         const key = tempKeyFile(r)
-        const args = [...key.args, ...opensshArgs(r)]
+        const args = [...key.args, ...(config.x11Forwarding ? ['-X'] : []), ...opensshArgs(r)]
         if (afterConnect) args.push('-t', afterConnect)
         return ptyBackend(ctx, 'ssh', args, cols, rows, key.cleanup, config.charset)
       }
@@ -435,7 +479,12 @@ async function proxmoxTarget(
     target = server.sshHostId
   } else {
     const address = (await proxmoxClient(server).nodeAddress(node)) ?? new URL(server.url).hostname
-    target = { label: node, address, protocol: 'ssh', config: { username: 'root' } }
+    target = {
+      label: node,
+      address,
+      protocol: 'ssh',
+      config: { username: 'root', ...(server.sshPort ? { port: server.sshPort } : {}) }
+    }
   }
   if (vmid && vmType === 'lxc')
     return { target, command: `pct enter ${vmid}`, label: `${node} › CT ${vmid}` }
@@ -454,12 +503,14 @@ export async function openSession(req: OpenSessionRequest): Promise<OpenedSessio
   if (target.kind === 'host') {
     const host = vault.find<Host>('hosts', target.hostId)
     if (!host) throw new Error(tr(S).hostNotFound)
-    label = host.label
+    label = target.label || host.label
     hostId = host.id
     resolvedTarget = host.id
+    afterConnect = target.command
   } else if (target.kind === 'adhoc') {
-    label = target.host.label || target.host.address || tr(S).session
+    label = target.label || target.host.label || target.host.address || tr(S).session
     resolvedTarget = target.host
+    afterConnect = target.command
   } else if (target.kind === 'proxmox') {
     const p = await proxmoxTarget(target.serverId, target.node, target.vmType, target.vmid)
     label = p.label

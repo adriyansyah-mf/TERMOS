@@ -7,8 +7,52 @@ import { confirmDialog, promptOne, timeAgo } from '../lib'
 import { HostPicker } from '../components/HostPicker'
 import { GroupEditor, HostEditor } from './HostEditor'
 import { fmt, useT } from '../i18n'
+import { IMPORT_LABELS, runImport, type ImportKind } from '../importHosts'
 
 type SortKey = 'label' | 'address' | 'lastConnectedAt'
+
+const IMPORT_S = {
+  id: { importFrom: 'Import dari…', importHint: 'Ambil sesi dari aplikasi SSH lain' },
+  en: { importFrom: 'Import from…', importHint: 'Bring in sessions from another SSH app' }
+}
+
+function ImportMenu({ small }: { small?: boolean }): React.JSX.Element {
+  const t = useT(IMPORT_S)
+  const [open, setOpen] = useState(false)
+  return (
+    <div style={{ position: 'relative' }}>
+      <button
+        className={'btn' + (small ? ' sm' : '') + (open ? ' on' : '')}
+        aria-expanded={open}
+        title={t.importHint}
+        onClick={() => setOpen(!open)}
+      >
+        {t.importFrom}
+      </button>
+      {open && (
+        <div
+          className="menu"
+          style={small ? { top: 'auto', bottom: 30 } : undefined}
+          onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+        >
+          {(Object.keys(IMPORT_LABELS) as ImportKind[]).map((k, i) => (
+            <button
+              key={k}
+              className="menu-item"
+              autoFocus={i === 0}
+              onClick={() => {
+                setOpen(false)
+                void runImport(k)
+              }}
+            >
+              {IMPORT_LABELS[k]}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 const S = {
   id: {
@@ -280,6 +324,7 @@ export function HostsView(): React.JSX.Element {
             <button className="btn" onClick={importConfig}>
               {t.importSsh}
             </button>
+            <ImportMenu />
             <button className="btn" onClick={openLocal}>
               {t.localTerminal}
             </button>
@@ -462,6 +507,7 @@ export function HostsView(): React.JSX.Element {
           <button className="btn sm" onClick={importConfig}>
             {t.importSsh}
           </button>
+          <ImportMenu small />
           <button className="btn sm" onClick={openLocal} title="Ctrl+Shift+T">
             {t.localTerminal}
           </button>

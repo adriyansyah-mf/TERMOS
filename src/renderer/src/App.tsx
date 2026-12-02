@@ -7,6 +7,8 @@ import { LockScreen } from './components/LockScreen'
 import { SessionRequests, Toasts } from './components/SessionRequests'
 import { TermTab } from './components/TermTab'
 import { HostPicker } from './components/HostPicker'
+import { CommandPalette } from './components/CommandPalette'
+import { RecordingsDialog } from './components/Recordings'
 import { DialogHost } from './components/ui'
 import { HostsView } from './views/HostsView'
 import { KeychainView } from './views/KeychainView'
@@ -32,7 +34,8 @@ const S = {
     closeTab: 'Tutup %s',
     closeTabHint: 'Tutup (Ctrl+Shift+W)',
     newSession: 'Sesi baru',
-    newSessionHint: 'Sesi baru (Ctrl+K)',
+    newSessionHint: 'Sesi baru (Ctrl+K untuk palet perintah)',
+    palette: 'Palet perintah (Ctrl+K)',
     quickConnect: 'Quick connect'
   },
   en: {
@@ -50,7 +53,8 @@ const S = {
     closeTab: 'Close %s',
     closeTabHint: 'Close (Ctrl+Shift+W)',
     newSession: 'New session',
-    newSessionHint: 'New session (Ctrl+K)',
+    newSessionHint: 'New session (Ctrl+K for the command palette)',
+    palette: 'Command palette (Ctrl+K)',
     quickConnect: 'Quick connect'
   }
 }
@@ -185,6 +189,8 @@ function Workspace(): React.JSX.Element {
   const theme = useStore((s) => s.data?.settings.theme)
   const { setView, setActiveTab, closeTab, openSession } = useStore.getState()
   const [quick, setQuick] = useState(false)
+  const [palette, setPalette] = useState(false)
+  const [recordings, setRecordings] = useState(false)
   const viewLabel = t[view]
 
   // The whole app chrome (buttons, menus, icons, dialogs) follows the theme.
@@ -198,9 +204,12 @@ function Workspace(): React.JSX.Element {
       if (e.ctrlKey && !e.shiftKey && !e.altKey && /^Digit[1-9]$/.test(e.code)) {
         e.preventDefault()
         setView(NAV[Number(e.code.slice(5)) - 1])
-      } else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+      } else if (
+        (e.ctrlKey || e.metaKey) &&
+        ((!e.shiftKey && e.code === 'KeyK') || (e.shiftKey && e.code === 'KeyP'))
+      ) {
         e.preventDefault()
-        setQuick(true)
+        setPalette((open) => !open)
       } else if (e.ctrlKey && e.shiftKey && e.code === 'KeyT') {
         e.preventDefault()
         void openSession({
@@ -225,6 +234,25 @@ function Workspace(): React.JSX.Element {
     <div className="app">
       <nav className="sidebar" aria-label={t.menu}>
         <div className="wordmark">Termos</div>
+        <button className="nav-item palette-open" onClick={() => setPalette(true)}>
+          <span className="row" style={{ gap: 8 }}>
+            <svg
+              viewBox="0 0 24 24"
+              width={15}
+              height={15}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.7}
+              strokeLinecap="round"
+              aria-hidden
+            >
+              <circle cx="10.5" cy="10.5" r="6" />
+              <path d="M15 15l5 5" />
+            </svg>
+            {t.palette.split(' (')[0]}
+          </span>
+          <kbd>Ctrl K</kbd>
+        </button>
         {NAV.slice(0, -1).map((n, i) => (
           <NavButton key={n} item={n} index={i} />
         ))}
@@ -286,6 +314,13 @@ function Workspace(): React.JSX.Element {
           ))}
         </div>
       </main>
+      {palette && (
+        <CommandPalette
+          onClose={() => setPalette(false)}
+          onRecordings={() => setRecordings(true)}
+        />
+      )}
+      {recordings && <RecordingsDialog onClose={() => setRecordings(false)} />}
       {quick && (
         <HostPicker
           title={t.quickConnect}

@@ -1,0 +1,32 @@
+diff --git a/node_modules/ssh2/lib/protocol/kex.js b/node_modules/ssh2/lib/protocol/kex.js
+index 811e631..eb77d74 100644
+--- a/node_modules/ssh2/lib/protocol/kex.js
++++ b/node_modules/ssh2/lib/protocol/kex.js
+@@ -510,6 +510,9 @@ function handleKexInit(self, payload) {
+   self._kex.start();
+ }
+ 
++// Termos: extra key exchange methods registered at runtime (see src/main/ssh/pqkex.ts).
++const KEX_EXTENSIONS = { factories: Object.create(null) };
++
+ const createKeyExchange = (() => {
+   function convertToMpint(buf) {
+     let idx = 0;
+@@ -1586,6 +1589,9 @@ const createKeyExchange = (() => {
+     const kexType = negotiated.kex;
+     if (typeof kexType === 'string') {
+       args = [negotiated, ...args];
++      const extension = KEX_EXTENSIONS.factories[kexType];
++      if (extension)
++        return extension(KeyExchange, args);
+       switch (kexType) {
+         case 'curve25519-sha256':
+         case 'curve25519-sha256@libssh.org':
+@@ -1867,6 +1873,7 @@ function trySendNEWKEYS(kex) {
+ }
+ 
+ module.exports = {
++  KEX_EXTENSIONS,
+   KexInit,
+   kexinit,
+   onKEXPayload,

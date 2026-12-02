@@ -16,6 +16,7 @@ import type {
   SshKey
 } from '../../shared/types'
 import { vault } from '../vault'
+import { PQ_KEX, registerPqKex } from './pqkex'
 import type { SessionContext } from '../sessions/manager'
 import { fmt, tr } from '../i18n'
 
@@ -251,6 +252,9 @@ function connectHop(
     agent,
     agentForward: !!config.agentForwarding && !!agent,
     tryKeyboard: true,
+    ...(vault.get().settings.pqKex !== false && registerPqKex()
+      ? { algorithms: { kex: { prepend: PQ_KEX } as never } }
+      : {}),
     hostVerifier: (key: Buffer, verify: (ok: boolean) => void) => {
       verifyHostKey(ctx, host.address, port, key, config.strictHostKey ?? false).then(verify, () =>
         verify(false)

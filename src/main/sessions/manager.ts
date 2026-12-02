@@ -12,6 +12,15 @@ export interface Backend {
   write(data: string): void
   resize(cols: number, rows: number): void
   close(): void
+  /** Run a one-off command next to the shell (monitor, container list). */
+  exec?(command: string): Promise<string>
+}
+
+/** An asciinema v2 recording in progress. */
+interface Recording {
+  file: string
+  out: WriteStream
+  start: number
 }
 
 export interface SessionContext {
@@ -31,9 +40,21 @@ interface Session {
   /** Latest size the terminal asked for, kept while the backend is still connecting. */
   size?: { cols: number; rows: number }
   log?: WriteStream
+  rec?: Recording
   inputLine: string
   lastOutputTail: string
   listeners: Set<(data: string) => void>
+}
+
+export function recordingsDir(): string {
+  const dir = join(dataDir(), 'recordings')
+  mkdirSync(dir, { recursive: true })
+  return dir
+}
+
+function recordEvent(rec: Recording, kind: 'o' | 'r', data: string): void {
+  const t = (Date.now() - rec.start) / 1000
+  rec.out.write(JSON.stringify([Number(t.toFixed(6)), kind, data]) + '\n')
 }
 
 const PASSWORD_PROMPT = /(password|passphrase|pin|verification code|otp)[^\n]*:\s*$/i
@@ -65,6 +86,7 @@ class SessionManager {
       emitData: (data) => {
         session.lastOutputTail = (session.lastOutputTail + data).slice(-200)
         session.log?.write(data)
+        if (session.rec) recordEvent(session.rec, 'o', data)
         for (const l of session.listeners) l(data)
         this.send({ type: 'data', sessionId: id, data })
       },
@@ -124,6 +146,49 @@ class SessionManager {
     if (!s) return
     s.size = { cols, rows }
     s.backend?.resize(cols, rows)
+    if (s.rec) recordEvent(s.rec, 'r', `${cols}x${rows}`)
+  }
+
+  exec(id: string, command: string): Promise<string> {
+    const b = this.sessions.get(id)?.backend
+    if (!b?.exec) return Promise.reject(new Error('unsupported'))
+    return b.exec(command)
+  }
+
+  /** Start an asciinema v2 recording of the session's output. Returns the file path. */
+  startRecording(id: string): string {
+    const s = this.sessions.get(id)
+    if (!s) throw new Error('session not found')
+    if (s.rec) return s.rec.file
+    const dir = recordingsDir()
+    const safe = s.ctx.label.replace(/[^a-zA-Z0-9._-]+/g, '_')
+    const file = join(dir, `${safe}_${new Date().toISOString().replace(/[:.]/g, '-')}.cast`)
+    const out = createWriteStream(file, { mode: 0o600 })
+    const start = Date.now()
+    const header = {
+      version: 2,
+      width: s.size?.cols ?? 100,
+      height: s.size?.rows ?? 30,
+      timestamp: Math.floor(start / 1000),
+      title: s.ctx.label,
+      env: { TERM: 'xterm-256color' }
+    }
+    out.write(JSON.stringify(header) + '\n')
+    s.rec = { file, out, start }
+    return file
+  }
+
+  stopRecording(id: string): string | null {
+    const s = this.sessions.get(id)
+    const rec = s?.rec
+    if (!s || !rec) return null
+    rec.out.end()
+    s.rec = undefined
+    return rec.file
+  }
+
+  isRecording(id: string): boolean {
+    return !!this.sessions.get(id)?.rec
   }
 
   close(id: string): void {
@@ -138,12 +203,17 @@ class SessionManager {
       }
     s.backend?.close()
     s.log?.end()
+    s.rec?.out.end()
   }
 
   ended(id: string): void {
     const s = this.sessions.get(id)
     s?.log?.end()
-    if (s) s.log = undefined
+    s?.rec?.out.end()
+    if (s) {
+      s.log = undefined
+      s.rec = undefined
+    }
   }
 
   /** Tap a session's output (used by multiplayer sharing). */

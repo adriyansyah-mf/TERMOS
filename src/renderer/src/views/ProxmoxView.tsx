@@ -27,6 +27,7 @@ const S = {
     portHint: 'Port 8006 dipakai bila tidak diisi.',
     loginWith: 'Login dengan',
     apiTokenOpt: 'API token (disarankan)',
+    sshPortLabel: 'Port SSH node (default 22)',
     sshHostLabel: 'Host SSH untuk node (opsional)',
     sshHostHint: 'Kalau kosong, Termos SSH sebagai root ke IP node dari API.',
     auto: '(otomatis)',
@@ -106,6 +107,7 @@ const S = {
     portHint: 'Port 8006 is used when not specified.',
     loginWith: 'Log in with',
     apiTokenOpt: 'API token (recommended)',
+    sshPortLabel: 'Node SSH port (default 22)',
     sshHostLabel: 'SSH host for the node (optional)',
     sshHostHint: 'If empty, Termos SSHes as root to the node IP from the API.',
     auto: '(automatic)',
@@ -377,6 +379,19 @@ function ServerEditor({
             ))}
         </select>
       </Field>
+      {!s.sshHostId && (
+        <Field label={t.sshPortLabel}>
+          <input
+            className="input"
+            type="number"
+            min={1}
+            max={65535}
+            placeholder="22"
+            value={s.sshPort ?? ''}
+            onChange={(e) => setS({ ...s, sshPort: Number(e.target.value) || undefined })}
+          />
+        </Field>
+      )}
       {s.fingerprint && (
         <Field label={t.fpLabel}>
           <div className="row">

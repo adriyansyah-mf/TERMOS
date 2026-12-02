@@ -241,6 +241,9 @@ const settingsS = {
     hours4: '4 jam',
     never: 'Jangan kunci otomatis',
     lockOnSleep: 'Kunci saat komputer tidur atau layar dikunci',
+    pqKex: 'Key exchange post-quantum (mlkem768x25519-sha256) untuk SSH bawaan',
+    pqKexHint:
+      'Dipakai bila server mendukungnya (OpenSSH 9.9+); server lama otomatis memakai curve25519.',
     quickUnlock: 'Buka vault dengan keychain sistem (tanpa ketik master password)',
     changePw: 'Ganti master password',
     changePwTitle: 'Ganti master password',
@@ -286,6 +289,9 @@ const settingsS = {
     hours4: '4 hours',
     never: 'Never lock automatically',
     lockOnSleep: 'Lock when the computer sleeps or the screen is locked',
+    pqKex: 'Post-quantum key exchange (mlkem768x25519-sha256) for the built-in SSH',
+    pqKexHint:
+      'Used when the server supports it (OpenSSH 9.9+); older servers fall back to curve25519.',
     quickUnlock: 'Unlock the vault with the system keychain (no master password)',
     changePw: 'Change master password',
     changePwTitle: 'Change master password',
@@ -412,6 +418,13 @@ export function SettingsView(): React.JSX.Element {
         checked={settings.lockOnSleep}
         onChange={(v) => set({ lockOnSleep: v })}
       />
+      <Field label="" hint={t.pqKexHint}>
+        <Check
+          label={t.pqKex}
+          checked={settings.pqKex !== false}
+          onChange={(v) => set({ pqKex: v })}
+        />
+      </Field>
       <Check
         label={t.quickUnlock}
         checked={!!status?.quickUnlock}

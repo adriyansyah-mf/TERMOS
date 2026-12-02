@@ -7,8 +7,11 @@ import { forgetTicket, probeCertificate, proxmoxClient } from './proxmox'
 import { listSerialPorts, openSession } from './sessions/backends'
 import { sessions } from './sessions/manager'
 import { sftpManager } from './sftp'
-import { importSshConfig } from './sshconfig'
+import { importSshConfig, type ImportResult } from './sshconfig'
 import { sharing } from './sharing'
+import { forgetStats, hostStats, listContainers } from './monitor'
+import { deleteRecording, listRecordings, readRecording, recordingPath } from './recordings'
+import { defaultImportPath, importHosts, type ImportKind } from './importers'
 import { sync } from './sync'
 import { vault } from './vault'
 import { getLanguage, tr } from './i18n'
@@ -39,6 +42,27 @@ function pve(serverId: string): ReturnType<typeof proxmoxClient> {
   const s = vault.find<ProxmoxServer>('proxmox', serverId)
   if (!s) throw new Error(tr(S).pveNotFound)
   return proxmoxClient(s)
+}
+
+async function pickImport(kind: ImportKind): Promise<ImportResult | null> {
+  const def = defaultImportPath(kind)
+  // PuTTY on Windows lives in the registry; elsewhere it is ~/.putty/sessions.
+  if (kind === 'putty' && (process.platform === 'win32' || def)) return importHosts(kind, def)
+  const folder = kind === 'securecrt' || kind === 'putty'
+  const r = await dialog.showOpenDialog(win!, {
+    defaultPath: def ?? app.getPath('home'),
+    properties: folder ? ['openDirectory', 'showHiddenFiles'] : ['openFile', 'showHiddenFiles'],
+    filters: folder
+      ? undefined
+      : [
+          {
+            name: kind === 'csv' ? 'CSV' : 'MobaXterm.ini',
+            extensions: [kind === 'csv' ? 'csv' : 'ini']
+          }
+        ]
+  })
+  if (r.canceled || !r.filePaths[0]) return null
+  return importHosts(kind, r.filePaths[0])
 }
 
 // void-returning calls may resolve to anything; the renderer ignores the value.
@@ -118,9 +142,18 @@ const handlers: Handlers = {
     // Viewers of a closed terminal would otherwise stay connected to nothing.
     sharing.stop(id)
     sessions.close(id)
+    forgetStats(id)
   },
   sessionAnswer: (rid, v) => sessions.answer(rid, v),
   serialPorts: () => listSerialPorts(),
+  sessionStats: (id) => hostStats(id),
+  sessionContainers: (id) => listContainers(id),
+  recordStart: (id) => sessions.startRecording(id),
+  recordStop: (id) => sessions.stopRecording(id),
+  recordingList: () => listRecordings(),
+  recordingRead: (file) => readRecording(file),
+  recordingDelete: (file) => deleteRecording(file),
+  recordingReveal: (file) => shell.showItemInFolder(recordingPath(file)),
 
   keyGenerate: (label, kind, pass) => vault.upsert<SshKey>('keys', generateKey(label, kind, pass)),
   keyImportFile: () =>
@@ -141,6 +174,7 @@ const handlers: Handlers = {
     return k ? keyFingerprint(k) : ''
   },
   importSshConfig: () => importSshConfig(),
+  importHosts: (kind) => pickImport(kind),
 
   forwardStatus: () => forwards.status(),
   forwardStart: (id) => forwards.start(id),
