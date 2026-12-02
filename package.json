@@ -3,6 +3,7 @@
   "productName": "Termos",
   "version": "0.5.0",
   "description": "Termos: SSH client, SFTP, port forwarding and Proxmox manager",
+  "license": "MIT",
   "main": "./out/main/index.js",
   "author": {
     "name": "Termos",

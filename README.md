@@ -355,4 +355,4 @@ SECURITY.md        model ancaman dan detail keamanan
 
 ## Lisensi
 
-Belum ditentukan. Sampai ada file `LICENSE`, semua hak dipegang pemilik repo.
+Proyek ini dilisensikan di bawah [MIT License](LICENSE).
