@@ -1,358 +1,402 @@
 # Termos
 
-Klien SSH desktop untuk sysadmin: simpan host, key, dan password di satu vault terenkripsi, buka terminal SSH/Telnet/Serial, pindahkan file lewat SFTP, atur port forwarding, dan kelola VM/container Proxmox dari satu aplikasi. Sync antar perangkat dan berbagi dengan tim lewat server yang kamu jalankan sendiri.
+A desktop SSH client for sysadmins. Keep hosts, keys and passwords in one encrypted vault, open SSH/Telnet/Serial terminals, move files over SFTP, manage port forwarding, and control Proxmox VMs and containers from a single app. Sync across devices and share with your team through a server you run yourself.
 
-Termos jalan di Linux dan Windows. Server sync-nya (opsional) jalan di Docker.
+Termos runs on Linux, Windows and macOS. The optional sync server runs in Docker.
 
-- [Fitur](#fitur)
-- [Instalasi](#instalasi)
-- [Mulai pakai](#mulai-pakai)
-- [Panduan fitur](#panduan-fitur)
-- [Server sync self-hosted](#server-sync-self-hosted)
-- [Pintasan keyboard](#pintasan-keyboard)
-- [Lokasi data dan backup](#lokasi-data-dan-backup)
-- [Keamanan](#keamanan)
-- [Masalah umum](#masalah-umum)
-- [Build dari source](#build-dari-source)
-- [Struktur proyek](#struktur-proyek)
-- [Belum tersedia](#belum-tersedia)
+- [Features](#features)
+- [Installation](#installation)
+- [Getting started](#getting-started)
+- [Feature guide](#feature-guide)
+- [Self-hosted sync server](#self-hosted-sync-server)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Data location and backup](#data-location-and-backup)
+- [Security](#security)
+- [Troubleshooting](#troubleshooting)
+- [Building from source](#building-from-source)
+- [Project layout](#project-layout)
+- [Not available yet](#not-available-yet)
+- [License](#license)
 
-## Fitur
+## Features
 
-### Koneksi
+### Connections
 
-| Protokol | Keterangan |
+| Protocol | Details |
 |---|---|
-| SSH | Engine bawaan (ssh2): password, key, SSH agent, agent forwarding, keyboard-interactive (OTP/2FA), environment variable, keepalive |
-| SSH lewat OpenSSH sistem | Untuk sertifikat SSH dan key FIDO2/YubiKey (`ssh` di PATH) |
-| Jump host | Rantai beberapa host (setara `ProxyJump`) |
-| Proxy | SOCKS4, SOCKS5, HTTP CONNECT, atau perintah (`ProxyCommand`) |
-| Mosh | Lewat binary `mosh` sistem |
-| Telnet | Termasuk negosiasi ukuran jendela (NAWS) dan tipe terminal |
-| Serial | Port `/dev/ttyUSB*`, `COM*`, baud rate 1200 sampai 230400 |
-| Terminal lokal | Shell default (`$SHELL` di Linux, PowerShell/cmd di Windows) |
+| SSH | Built-in engine (ssh2): password, key, SSH agent, agent forwarding, keyboard-interactive (OTP/2FA), environment variables, keepalive, X11 forwarding |
+| SSH via system OpenSSH | For SSH certificates and FIDO2/YubiKey keys (`ssh` on PATH) |
+| Post-quantum key exchange | `mlkem768x25519-sha256` supported by the built-in engine |
+| Jump hosts | Chain several hosts (equivalent to `ProxyJump`) |
+| Proxy | SOCKS4, SOCKS5, HTTP CONNECT, or a command (`ProxyCommand`) |
+| Mosh | Through the system `mosh` binary |
+| Telnet | Including window size (NAWS) and terminal type negotiation |
+| Serial | `/dev/ttyUSB*` and `COM*` ports, baud rates from 1200 to 230400 |
+| Local terminal | Default shell (`$SHELL` on Linux/macOS, PowerShell/cmd on Windows) |
 
 ### Terminal
 
-- Tab, dan split sampai 4 panel per tab
-- Pencarian di layar, bersihkan layar, scrollback bisa diatur
-- Tema untuk seluruh aplikasi — sidebar, tombol, tabel, dialog, ikon menu ikut berubah (Termos Graphite, Termos Ember, Tokyo Night, Catppuccin Mocha, Nord, Dracula, Solarized Dark, One Light). Palet terminal bisa dipilih terpisah per host
-- Sambung ulang satu klik kalau koneksi putus
-- Salin/tempel dengan `Ctrl+Shift+C` / `Ctrl+Shift+V`, atau klik kanan (salin kalau ada seleksi, tempel kalau tidak)
-- Charset per host (UTF-8, Latin-1, dan lain-lain)
-- Log sesi ke file (opsional, per host)
+- Tabs, and up to 6 split panes per tab with grid, column or row layouts; drag panes to reorder
+- Save the current tabs and panes as a workspace and reopen it later
+- Command palette (`Ctrl+K` or `Ctrl+Shift+P`) for hosts, workspaces, snippets and actions
+- On-screen search, clear screen, configurable scrollback
+- App-wide themes: sidebar, buttons, tables, dialogs and menu icons all follow the theme (Termos Graphite, Termos Ember, Tokyo Night, Catppuccin Mocha, Nord, Dracula, Solarized Dark, One Light). The terminal palette can be chosen separately per host
+- One-click reconnect when a connection drops
+- Copy/paste with `Ctrl+Shift+C` / `Ctrl+Shift+V`, or right-click (copies when there is a selection, pastes otherwise)
+- Per-host charset (UTF-8, Latin-1 and others)
+- Optional per-host session log to file
+- Session recording to asciinema `.cast` files, with a built-in player
+- trzsz file transfer and drag-and-drop upload straight into a terminal pane
+- Confirmation guard for dangerous commands on hosts marked as production
 
-### Host dan vault
+### Side panels
 
-- Grup bertingkat; pengaturan grup (user, port, key, proxy, jump host, tema) diwarisi host di dalamnya
-- Tag, pencarian, urutkan berdasarkan nama/alamat/terakhir dipakai
-- Quick connect: ketik `user@alamat:port` tanpa menyimpan host
-- Import dari `~/.ssh/config` (Host, HostName, User, Port, IdentityFile, ProxyJump, ForwardAgent)
-- Snippet saat login: perintah yang otomatis dijalankan setelah tersambung
+- **Host monitor**: live CPU, memory, swap, disk, load and network for the connected host
+- **Containers**: list Docker, Podman and Kubernetes containers on the host and open a shell in one click
+- **SFTP**: file browser next to the terminal (see below)
+
+### Hosts and vault
+
+- Nested groups; group settings (user, port, key, proxy, jump host, theme) are inherited by the hosts inside
+- Tags, search, sort by name, address or last used
+- Distro badge on host cards
+- Quick connect: type `user@address:port` without saving a host
+- Import from `~/.ssh/config` (Host, HostName, User, Port, IdentityFile, ProxyJump, ForwardAgent)
+- Import from PuTTY, MobaXterm, SecureCRT and CSV
+- Login snippets: commands that run automatically after connecting
 
 ### Keychain
 
-- Buat key Ed25519, ECDSA P-256, atau RSA 4096
-- Import key dari file atau tempel teks (termasuk yang berpassphrase dan sertifikat `*-cert.pub`)
-- Identity: username + password/key yang dipakai banyak host sekaligus
-- Daftar proxy
-- Salin public key atau perintah pemasangan ke `authorized_keys`
+- Generate Ed25519, ECDSA P-256 or RSA 4096 keys
+- Import keys from a file or pasted text (including passphrase-protected keys and `*-cert.pub` certificates)
+- Identities: a username plus password/key shared by many hosts
+- Proxy list
+- Copy the public key, or the command that installs it into `authorized_keys`
 
 ### SFTP
 
-- Panel di samping terminal: jelajahi folder, unggah, unduh (file dan folder), seret-lepas file dari desktop
-- Buat folder, ganti nama, hapus, ubah izin (`chmod`)
-- Buka dan edit file teks langsung (sampai 2 MB, simpan dengan `Ctrl+S`)
-- Progres transfer
+- Panel beside the terminal: browse folders, upload, download (files and folders), drag and drop files from the desktop
+- Create folders, rename, delete, change permissions (`chmod`)
+- Open and edit text files in place (up to 2 MB, save with `Ctrl+S`)
+- Transfer progress
 
 ### Port forwarding
 
-- Local (`-L`), Remote (`-R`), dan Dynamic/SOCKS5 (`-D`)
-- Start/stop manual, atau otomatis saat host tersambung
+- Local (`-L`), Remote (`-R`) and Dynamic/SOCKS5 (`-D`)
+- Start and stop manually, or automatically when a host connects
 
-### Snippet dan riwayat
+### Snippets and history
 
-- Simpan perintah yang sering dipakai, jalankan di panel aktif atau kirim ke semua panel sekaligus
-- Riwayat perintah per host (baris yang diketik saat prompt password tidak dicatat)
+- Save frequently used commands; run them in the active pane or broadcast to every pane at once
+- Per-host command history (lines typed at a password prompt are not recorded)
 
 ### Proxmox VE
 
-- Login dengan API token atau username/password; sertifikat self-signed dipin saat pertama dipercaya
-- Lihat node, VM, dan container beserta CPU, RAM, disk, uptime, dan tag
-- Start, shutdown, reboot, suspend, resume, stop paksa
-- Snapshot: buat, rollback, hapus
-- Task log per node
-- SSH ke node, `pct enter` ke container, serial console VM (`qm terminal`), console web noVNC
-- Simpan VM/container sebagai host SSH
+- Log in with an API token or username/password; self-signed certificates are pinned the first time you trust them
+- View nodes, VMs and containers with CPU, RAM, disk, uptime and tags
+- Start, shutdown, reboot, suspend, resume and force stop
+- Snapshots: create, roll back, delete
+- Per-node task log
+- SSH to a node (custom SSH port supported), `pct enter` into a container, VM serial console (`qm terminal`), noVNC web console
+- Save a VM or container as an SSH host
 
-### Keamanan lokal
+### Local security
 
-- Vault terenkripsi (Argon2id + XChaCha20-Poly1305) dengan master password
-- Opsional: buka vault lewat keychain sistem (gnome-keyring/KWallet/Windows)
-- Kunci otomatis setelah tidak dipakai (default 15 menit) dan saat komputer tidur atau layar dikunci
-- Verifikasi host key SSH; peringatan kalau host key berubah
-- Bahasa antarmuka bisa diganti di Settings: Bahasa Indonesia atau English (tersimpan di `prefs.json`, berlaku juga di layar kunci)
+- Encrypted vault (Argon2id + XChaCha20-Poly1305) protected by a master password
+- Optional: unlock the vault through the system keychain (gnome-keyring/KWallet/Windows)
+- Auto-lock after inactivity (default 15 minutes), and when the computer sleeps or the screen locks
+- SSH host key verification, with a warning when a host key changes
+- Interface language selectable in Settings: English or Bahasa Indonesia (stored in `prefs.json`, also applies on the lock screen)
 
-### Sync dan tim (butuh server sendiri)
+### Sync and teams (requires your own server)
 
-- Sync vault antar perangkat, terenkripsi end-to-end: server hanya menyimpan data terenkripsi
-- Vault tim: host, key, identity, grup, dan snippet bisa dibagi ke anggota tim
-- Verifikasi fingerprint kunci saat menambah anggota
-- Berbagi sesi terminal secara live lewat link; penonton bisa diizinkan mengetik
-- Daftar perangkat yang login, cabut perangkat, ganti password akun
+- Sync the vault across devices with end-to-end encryption: the server only stores encrypted data
+- Team vaults: share hosts, keys, identities, groups and snippets with team members
+- Fingerprint verification when adding members
+- Live terminal session sharing through a link; viewers can optionally be allowed to type
+- List logged-in devices, revoke a device, change the account password
 
-## Instalasi
+## Installation
 
-Unduh file terbaru dari halaman [Releases](https://github.com/adriyansyah-mf/TERMOS/releases).
+Download the latest files from the [Releases](https://github.com/adriyansyah-mf/TERMOS/releases) page.
 
-| Sistem | File | Cara pasang |
+| System | File | How to install |
 |---|---|---|
-| Debian, Ubuntu, Kali, Mint | `termos-<versi>-amd64.deb` | `sudo apt install ./termos-<versi>-amd64.deb` |
-| Fedora, RHEL, Rocky, openSUSE | `termos-<versi>-x86_64.rpm` | `sudo dnf install ./termos-<versi>-x86_64.rpm` (openSUSE: `sudo zypper install ./termos-<versi>-x86_64.rpm`) |
-| Linux lain | `termos-<versi>-x86_64.AppImage` | `chmod +x termos-<versi>-x86_64.AppImage` lalu jalankan |
-| NixOS | `termos-<versi>.nix` | `nix-build termos-<versi>.nix` lalu `./result/bin/termos` |
-| Windows 10/11 (64-bit) | `termos-<versi>-setup-x64.exe` | Jalankan installer |
-| macOS 12+ (Apple Silicon) | `termos-<versi>-arm64.dmg` | Buka DMG, seret Termos ke Applications |
-| macOS 12+ (Intel) | `termos-<versi>-x64.dmg` | Buka DMG, seret Termos ke Applications |
+| Debian, Ubuntu, Kali, Mint | `termos-<version>-amd64.deb` | `sudo apt install ./termos-<version>-amd64.deb` |
+| Fedora, RHEL, Rocky, openSUSE | `termos-<version>-x86_64.rpm` | `sudo dnf install ./termos-<version>-x86_64.rpm` (openSUSE: `sudo zypper install ./termos-<version>-x86_64.rpm`) |
+| Other Linux | `termos-<version>-x86_64.AppImage` | `chmod +x termos-<version>-x86_64.AppImage`, then run it |
+| NixOS | `termos-<version>.nix` | `nix-build termos-<version>.nix`, then `./result/bin/termos` |
+| Windows 10/11 (64-bit) | `termos-<version>-setup-x64.exe` | Run the installer |
+| macOS 12+ (Apple Silicon) | `termos-<version>-arm64.dmg` | Open the DMG and drag Termos to Applications |
+| macOS 12+ (Intel) | `termos-<version>-x64.dmg` | Open the DMG and drag Termos to Applications |
 
-Linux dan Windows untuk x86_64; macOS tersedia untuk arm64 dan x64.
+Linux and Windows builds are x86_64; macOS is available for arm64 and x64.
 
-### Verifikasi file unduhan
+### Verifying downloads
 
-Setiap release menyertakan `SHA256SUMS` dan attestation build dari GitHub Actions.
+Every release includes `SHA256SUMS` and a GitHub Actions build attestation.
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify termos-<versi>-amd64.deb --repo adriyansyah-mf/TERMOS
+gh attestation verify termos-<version>-amd64.deb --repo adriyansyah-mf/TERMOS
 ```
 
-Attestation membuktikan file dibuat oleh workflow di repo ini dari commit yang tercatat, bukan diunggah manual.
+The attestation proves the file was built by the workflow in this repository from the recorded commit, not uploaded by hand.
 
-### Kebutuhan
+### Requirements
 
-- Linux: glibc modern (Ubuntu 22.04+, Debian 12+, Fedora 38+, atau setara). Paket `.deb`/`.rpm` otomatis memasang `libsecret`, `nss`, dan `libXtst`.
-- Opsional: `mosh` untuk koneksi Mosh, OpenSSH client (`ssh`) untuk engine OpenSSH, gnome-keyring atau KWallet untuk buka vault tanpa password.
-- Windows: Windows 10 1809 atau lebih baru (ConPTY).
-- macOS: macOS 12 atau lebih baru. DMG belum ditandatangani: klik kanan aplikasi lalu Open saat pertama kali, atau hapus quarantine dengan `xattr -d com.apple.quarantine /Applications/Termos.app`.
-- NixOS: `termos-<versi>.nix` membangun dari paket `.deb` release yang sama (`dpkg` + `autoPatchelfHook`) dan membutuhkan user namespace tanpa privilege (default NixOS) untuk sandbox Chromium; kalau dimatikan di sistemmu, jalankan dengan `termos --no-sandbox`.
+- Linux: a modern glibc (Ubuntu 22.04+, Debian 12+, Fedora 38+ or equivalent). The `.deb`/`.rpm` packages install `libsecret`, `nss` and `libXtst` automatically.
+- Optional: `mosh` for Mosh connections, the OpenSSH client (`ssh`) for the OpenSSH engine, gnome-keyring or KWallet to unlock the vault without a password.
+- Windows: Windows 10 1809 or newer (ConPTY).
+- macOS: macOS 12 or newer. The DMG is not signed: right-click the app and choose Open the first time, or remove the quarantine flag with `xattr -d com.apple.quarantine /Applications/Termos.app`.
+- NixOS: `termos-<version>.nix` builds from the same release `.deb` (`dpkg` + `autoPatchelfHook`) and needs unprivileged user namespaces (the NixOS default) for the Chromium sandbox. If they are disabled on your system, run `termos --no-sandbox`.
 
-## Mulai pakai
+## Getting started
 
-1. **Buat vault.** Saat pertama dibuka, Termos meminta master password (minimal 8 karakter). Semua data dienkripsi dengan password ini. Password tidak bisa dipulihkan; kalau lupa, isi vault tidak bisa dibuka.
-2. **Tambah host.** Menu Hosts, tombol **Host baru**: isi nama, alamat, username, lalu password atau key. Atau klik **Import ~/.ssh/config**.
-3. **Hubungkan.** Klik dua kali baris host, tekan Enter, atau tombol **Hubungkan**. Saat pertama konek ke server, Termos menampilkan fingerprint host key; cocokkan lalu pilih **Percayai**.
-4. **Coba quick connect.** Tekan `Ctrl+K`, ketik `root@192.168.1.10` lalu Enter.
+1. **Create a vault.** On first launch Termos asks for a master password (at least 8 characters). Everything is encrypted with it. The password cannot be recovered: if you forget it, the vault cannot be opened.
+2. **Add a host.** Open Hosts and click **New host**: enter a name, address and username, then a password or key. Or click **Import ~/.ssh/config**.
+3. **Connect.** Double-click the host row, press Enter, or click **Connect**. On the first connection Termos shows the host key fingerprint; compare it, then choose **Trust**.
+4. **Try quick connect.** Press `Ctrl+K`, type `root@192.168.1.10` and press Enter.
 
-## Panduan fitur
+## Feature guide
 
-### Grup dan pewarisan pengaturan
+### Groups and setting inheritance
 
-Buat grup (**Grup baru**), isi pengaturan yang sama untuk semua host di dalamnya, misalnya username `deploy` dan key `kunci-kantor`. Host di grup itu yang kolomnya kosong otomatis memakai nilai grup. Form host menampilkan "Diwarisi dari grup ..." di bawah kolom yang mewarisi.
+Create a group (**New group**) and fill in the settings shared by every host inside, for example username `deploy` and key `office-key`. Hosts in the group with an empty field automatically use the group's value. The host form shows "Inherited from group ..." under inherited fields.
 
-### SSH key
+### SSH keys
 
-1. Menu **Keychain**, tombol **SSH key baru**. Pilih Ed25519 (disarankan), beri nama, passphrase opsional.
-2. Klik **Public key**, lalu **Salin perintah pasang ke server**. Jalankan perintah itu sekali di server (dengan login password).
-3. Di form host, pilih key tersebut di kolom **SSH key**.
+1. Open **Keychain** and click **New SSH key**. Pick Ed25519 (recommended), give it a name and an optional passphrase.
+2. Click **Public key**, then **Copy install command**. Run that command once on the server (logged in with a password).
+3. In the host form, choose the key in the **SSH key** field.
 
-Untuk sertifikat SSH atau YubiKey/FIDO2, tempel key + sertifikatnya, lalu di form host pilih **Engine SSH: OpenSSH sistem**.
+For SSH certificates or YubiKey/FIDO2, paste the key and its certificate, then choose **SSH engine: System OpenSSH** in the host form.
 
-### Jump host dan proxy
+### Jump hosts and proxies
 
-Di form host, bagian **Jump host**, tambahkan host perantara sesuai urutan. Termos tersambung ke host pertama, lalu meneruskan koneksi ke host berikutnya, sama seperti `ssh -J`.
+In the host form, under **Jump host**, add the intermediate hosts in order. Termos connects to the first host, then forwards the connection to the next, the same as `ssh -J`.
 
-Proxy dibuat di **Keychain**, bagian Proxy, lalu dipilih di form host. Tipe **Perintah** menerima `%h` (host), `%p` (port), dan `%r` (user), misalnya `nc -X 5 -x proxy:1080 %h %p`.
+Proxies are created in **Keychain**, under Proxy, and selected in the host form. The **Command** type accepts `%h` (host), `%p` (port) and `%r` (user), for example `nc -X 5 -x proxy:1080 %h %p`.
+
+### Workspaces and split panes
+
+Split a tab into up to 6 panes and pick a grid, columns or rows layout; drag panes to reorder them. Save the arrangement as a workspace and reopen it from the command palette.
+
+### Command palette
+
+Press `Ctrl+K` (or `Ctrl+Shift+P`) and start typing. It searches hosts, workspaces, snippets and app actions. Typing `user@host:port` connects directly.
+
+### Session recording
+
+Turn on recording for a session to save it as an asciinema `.cast` file. Recordings can be replayed in the built-in player.
+
+### Host monitor and containers
+
+While connected to an SSH host, open the side panels from the terminal toolbar. The monitor shows CPU, memory, swap, disk, load and network. The container panel lists Docker, Podman and Kubernetes containers and opens a shell in the one you pick. If none of `docker`, `podman` or `kubectl` is usable on the host, the panel says so.
+
+### Production guard
+
+Mark a host as production and Termos asks for confirmation before sending commands that match dangerous patterns.
+
+### Importing hosts
+
+Use **Import** in the Hosts view to bring in hosts from `~/.ssh/config`, PuTTY, MobaXterm, SecureCRT or a CSV file.
 
 ### SFTP
 
-Saat tersambung ke host SSH yang tersimpan, klik **SFTP** di toolbar terminal. Klik untuk memilih (Ctrl+klik untuk banyak), klik dua kali atau Enter untuk membuka folder/file. Seret file dari file manager ke panel untuk mengunggah.
+While connected to a saved SSH host, click **SFTP** in the terminal toolbar. Click to select (Ctrl+click for several), double-click or press Enter to open a folder or file. Drag files from your file manager onto the panel to upload.
 
 ### Port forwarding
 
-Menu **Port forwarding**, tombol **Aturan baru**:
+Open **Port forwarding** and click **New rule**:
 
-| Tipe | Contoh | Artinya |
+| Type | Example | Meaning |
 |---|---|---|
-| Local | bind `127.0.0.1:5432`, tujuan `127.0.0.1:5432` | Database di server bisa dibuka dari laptop lewat `localhost:5432` |
-| Remote | bind server `0.0.0.0:8080`, tujuan `127.0.0.1:3000` | Aplikasi di laptop (port 3000) bisa diakses dari server port 8080 |
-| Dynamic | bind `127.0.0.1:1080` | Proxy SOCKS5 di laptop; lalu lintas keluar lewat server |
+| Local | bind `127.0.0.1:5432`, target `127.0.0.1:5432` | A database on the server is reachable from your laptop at `localhost:5432` |
+| Remote | server bind `0.0.0.0:8080`, target `127.0.0.1:3000` | An app on your laptop (port 3000) is reachable from the server on port 8080 |
+| Dynamic | bind `127.0.0.1:1080` | A SOCKS5 proxy on your laptop; traffic exits through the server |
 
-Centang aturan di form host (bagian **Port forwarding otomatis**) agar menyala setiap host itu tersambung.
+Tick a rule in the host form (**Automatic port forwarding**) to start it every time that host connects.
 
-### Snippet
+### Snippets
 
-Menu **Snippets**, buat perintah (boleh banyak baris). Di tab terminal, tombol **Snippet** menjalankannya di panel aktif. Kalau tab punya beberapa panel, centang **Broadcast snippet** untuk mengirim ke semua panel.
+Open **Snippets** and create a command (multi-line is fine). In a terminal tab, the **Snippet** button runs it in the active pane. If the tab has several panes, tick **Broadcast snippet** to send it to all of them.
 
 ### Proxmox
 
-1. Di Proxmox: **Datacenter > Permissions > API Tokens > Add**. Pilih user (misalnya `root@pam`), beri nama token (misalnya `termos`). Kalau **Privilege Separation** dicentang, beri token itu peran sendiri di **Permissions > Add > API Token Permission** (contoh: path `/`, role `PVEVMAdmin` untuk kontrol VM, atau `PVEAuditor` untuk lihat saja).
-2. Di Termos: menu **Proxmox**, **Server baru**. Isi URL (`https://ip-proxmox:8006`), token ID (`root@pam!termos`), dan secret.
-3. **Tes koneksi**. Kalau sertifikatnya self-signed, Termos menampilkan fingerprint SHA-256; cocokkan dengan **Datacenter > node > System > Certificates**, lalu **Percayai & tes ulang**.
-4. Untuk tombol **SSH** ke node, isi **Host SSH untuk node** dengan host tersimpan, atau biarkan kosong (Termos SSH sebagai `root` ke IP node).
+1. In Proxmox: **Datacenter > Permissions > API Tokens > Add**. Pick a user (for example `root@pam`) and name the token (for example `termos`). If **Privilege Separation** is ticked, give the token its own role under **Permissions > Add > API Token Permission** (for example path `/`, role `PVEVMAdmin` to control VMs, or `PVEAuditor` for read-only).
+2. In Termos: open **Proxmox**, then **New server**. Enter the URL (`https://proxmox-ip:8006`), the token ID (`root@pam!termos`) and the secret.
+3. **Test connection**. If the certificate is self-signed, Termos shows its SHA-256 fingerprint; compare it with **Datacenter > node > System > Certificates**, then **Trust & retest**.
+4. For the **SSH** button on a node, set **SSH host for node** to a saved host, or leave it empty (Termos SSHes as `root` to the node IP).
 
-`pct enter` (container) dan **Serial** (VM, butuh serial console aktif di VM) berjalan lewat SSH ke node. **SSH** pada VM memakai IP dari QEMU guest agent atau interface container.
+`pct enter` (containers) and **Serial** (VMs; needs a serial console enabled on the VM) run over SSH to the node. **SSH** on a VM uses the IP reported by the QEMU guest agent or the container interface.
 
-### Sync antar perangkat
+### Syncing across devices
 
-1. Jalankan server (lihat [Server sync self-hosted](#server-sync-self-hosted)).
-2. Menu **Sync & tim** (`Ctrl+8`): isi alamat server, **Cek server**, lalu **Daftar akun baru**. Password akun berbeda dari master password vault, minimal 10 karakter.
-3. Di perangkat lain, buka Termos, buat vault, lalu **Masuk** dengan akun yang sama.
+1. Run the server (see [Self-hosted sync server](#self-hosted-sync-server)).
+2. Open **Sync & team** (`Ctrl+8`): enter the server address, **Check server**, then **Register new account**. The account password is different from the vault master password and must be at least 10 characters.
+3. On another device, open Termos, create a vault, then **Sign in** with the same account.
 
-Yang ikut tersinkron: host, grup, key, identity, proxy, snippet, aturan forwarding, known hosts, server Proxmox. Riwayat perintah dan pengaturan tampilan tetap di perangkat masing-masing.
+Synced: hosts, groups, keys, identities, proxies, snippets, forwarding rules, known hosts and Proxmox servers. Command history and display settings stay on each device.
 
-### Tim
+### Teams
 
-1. **Sync & tim**, **Tim baru**.
-2. Buka **Anggota**, **Tambah anggota**, ketik username teman. Termos menampilkan fingerprint kunci akunnya; minta temanmu membacakan **Fingerprint akunmu** dari Termos miliknya lewat telepon/chat. Tambahkan hanya kalau sama.
-3. Pindahkan item ke tim lewat kolom **Disimpan di** di form host/grup/identity/snippet, atau di detail key.
+1. **Sync & team**, **New team**.
+2. Open **Members**, **Add member**, and type your teammate's username. Termos shows the fingerprint of their account key; ask your teammate to read out the **Your account fingerprint** from their own Termos over a call or chat. Add them only if the two match.
+3. Move items into the team with the **Stored in** field in the host/group/identity/snippet form, or in the key details.
 
-Key dan identity yang dipakai host tim juga perlu ada di tim yang sama, supaya anggota lain bisa konek.
+Keys and identities used by team hosts must also be in the same team so other members can connect.
 
-### Berbagi sesi live
+### Live session sharing
 
-1. Di tab terminal, **Bagikan**. Centang **Izinkan penonton mengetik** kalau perlu, lalu **Mulai berbagi**.
-2. Kirim link yang muncul ke rekan (mereka harus punya akun di server yang sama).
-3. Rekan membuka **Hosts**, **Gabung sesi bersama**, lalu menempel link.
+1. In a terminal tab, click **Share**. Tick **Allow viewers to type** if needed, then **Start sharing**.
+2. Send the link that appears to your teammate (they need an account on the same server).
+3. Your teammate opens **Hosts**, **Join shared session**, and pastes the link.
 
-Kamu bisa mencabut izin mengetik, mengeluarkan penonton, atau menghentikan berbagi kapan saja dari dialog yang sama.
+You can revoke typing permission, remove a viewer or stop sharing at any time from the same dialog.
 
-## Server sync self-hosted
+## Self-hosted sync server
 
-Server ada di folder [`server/`](server/): Node.js + PostgreSQL 17, dijalankan dengan Docker Compose. Ringkasnya:
+The server lives in [`server/`](server/): Node.js + PostgreSQL 17, run with Docker Compose. In short:
 
 ```sh
 git clone https://github.com/adriyansyah-mf/TERMOS.git
 cd TERMOS/server
-./setup.sh                      # membuat password database (Docker secret) dan .env
-docker compose up -d --build    # API di 127.0.0.1:8080
+./setup.sh                      # creates the database password (Docker secret) and .env
+docker compose up -d --build    # API on 127.0.0.1:8080
 ```
 
-Untuk akses dari internet dengan HTTPS otomatis, isi `TERMOS_DOMAIN` di `.env` lalu:
+For internet access with automatic HTTPS, set `TERMOS_DOMAIN` in `.env` and run:
 
 ```sh
 docker compose --profile https up -d --build
 ```
 
-Akun pertama yang mendaftar menjadi admin. Sesudahnya orang lain daftar dengan undangan sekali pakai yang dibuat admin di **Sync & tim > Admin server**. Detail pengaturan, backup, dan update ada di [`server/README.md`](server/README.md).
+The first account to register becomes the admin. After that, other people register with one-time invites created by the admin under **Sync & team > Server admin**. Configuration, backup and update details are in [`server/README.md`](server/README.md).
 
-## Pintasan keyboard
+## Keyboard shortcuts
 
-| Pintasan | Aksi |
+| Shortcut | Action |
 |---|---|
-| `Ctrl+1` sampai `Ctrl+9` | Pindah menu: Hosts, Keychain, Snippets, Port forwarding, Proxmox, Known hosts, Riwayat, Sync & tim, Settings |
-| `Ctrl+K` | Quick connect |
-| `Ctrl+Shift+T` | Terminal lokal baru |
-| `Ctrl+Shift+W` | Tutup tab aktif |
-| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Tab berikutnya / sebelumnya |
-| `Ctrl+Shift+C` / `Ctrl+Shift+V` | Salin / tempel di terminal |
-| Klik kanan di terminal | Salin seleksi, atau tempel kalau tidak ada seleksi |
-| Klik tengah pada tab | Tutup tab |
-| `Enter` pada baris host | Hubungkan |
-| `Ctrl+S` di editor SFTP | Simpan file |
-| `Esc` | Tutup dialog |
+| `Ctrl+1` to `Ctrl+9` | Switch menu: Hosts, Keychain, Snippets, Port forwarding, Proxmox, Known hosts, History, Sync & team, Settings |
+| `Ctrl+K` / `Ctrl+Shift+P` | Command palette and quick connect (`Cmd` on macOS) |
+| `Ctrl+Shift+T` | New local terminal |
+| `Ctrl+Shift+W` | Close the active tab |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
+| `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste in the terminal |
+| Right-click in terminal | Copy the selection, or paste if nothing is selected |
+| Middle-click on a tab | Close the tab |
+| `Enter` on a host row | Connect |
+| `Ctrl+S` in the SFTP editor | Save the file |
+| `Esc` | Close a dialog |
 
-## Lokasi data dan backup
+## Data location and backup
 
-| Sistem | Folder |
+| System | Folder |
 |---|---|
 | Linux | `~/.config/Termos/data/` |
 | Windows | `%APPDATA%\Termos\data\` |
+| macOS | `~/Library/Application Support/Termos/data/` |
 
-Isinya:
+Contents:
 
-- `vault.json`: seluruh vault, terenkripsi dengan master password. Ini satu-satunya file yang perlu di-backup.
-- `quick-unlock.bin`: kunci vault yang dibungkus keychain sistem (hanya kalau fitur itu dinyalakan).
-- `logs/`: log sesi (hanya untuk host yang mengaktifkannya).
+- `vault.json`: the whole vault, encrypted with the master password. This is the only file you need to back up.
+- `quick-unlock.bin`: the vault key wrapped by the system keychain (only if that feature is enabled).
+- `logs/`: session logs (only for hosts that enable them).
 
-Pilihan bahasa antarmuka (`id`/`en`) disimpan di `prefs.json` satu folder di atas folder `data/`; tidak sensitif dan tidak perlu di-backup. Backup cukup dengan menyalin `vault.json`. File itu tidak bisa dibuka tanpa master password, jadi aman disimpan di cloud, tapi jangan sampai lupa password-nya.
+The interface language (`id`/`en`) is stored in `prefs.json`, one folder above `data/`; it is not sensitive and does not need a backup. To back up, just copy `vault.json`. It cannot be opened without the master password, so it is safe to keep in the cloud, but do not lose the password.
 
-## Keamanan
+## Security
 
-Ringkasan di bawah; rincian model ancaman, kriptografi, dan batasannya ada di [SECURITY.md](SECURITY.md).
+A summary follows; the threat model, cryptography and limits are detailed in [SECURITY.md](SECURITY.md).
 
-- Vault lokal: Argon2id (64 MiB, 3 pass) + XChaCha20-Poly1305.
-- Sync: kunci enkripsi diturunkan dari password akun di perangkat dan tidak pernah dikirim; server hanya menyimpan ciphertext yang terikat ke ID dan waktu record, jadi tidak bisa diubah diam-diam.
-- Tim: kunci tim disegel ke kunci X25519 tiap anggota, dengan verifikasi fingerprint.
-- Berbagi sesi: kunci hanya ada di link; frame terikat arah dan nomor urut (tidak bisa diulang atau dipantulkan oleh relay).
-- Aplikasi: Electron 44 dengan sandbox, CSP ketat, tanpa akses jaringan dari UI, fuses keamanan, auto-lock.
-- Server: PostgreSQL di jaringan internal, container read-only tanpa root, rate limit, kuota, HTTPS.
+- Local vault: Argon2id (64 MiB, 3 passes) + XChaCha20-Poly1305.
+- Sync: the encryption key is derived from the account password on the device and never sent; the server only stores ciphertext bound to the record's ID and time, so it cannot be silently altered.
+- Teams: the team key is sealed to each member's X25519 key, with fingerprint verification.
+- Session sharing: the key exists only in the link; frames are bound to direction and sequence number (they cannot be replayed or reflected by the relay).
+- App: Electron 44 with sandbox, strict CSP, no network access from the UI, security fuses, auto-lock.
+- Server: PostgreSQL on an internal network, read-only non-root containers, rate limiting, quotas, HTTPS.
 
-## Masalah umum
+## Troubleshooting
 
-**AppImage tidak mau jalan di Ubuntu 22.04+.** AppImage butuh FUSE 2: `sudo apt install libfuse2` (Ubuntu 24.04: `libfuse2t64`). Alternatif: pakai `.deb`.
+**The AppImage will not start on Ubuntu 22.04+.** AppImage needs FUSE 2: `sudo apt install libfuse2` (Ubuntu 24.04: `libfuse2t64`). Alternatively, use the `.deb`.
 
-**AppImage berhenti dengan pesan soal sandbox.** Di beberapa distro, user namespace dibatasi (misalnya AppArmor di Ubuntu 24.04). Pakai paket `.deb`/`.rpm`, atau jalankan `./termos-*.AppImage --no-sandbox` (sandbox Chromium untuk UI jadi nonaktif).
+**The AppImage exits with a sandbox message.** On some distros user namespaces are restricted (for example AppArmor on Ubuntu 24.04). Use the `.deb`/`.rpm` package, or run `./termos-*.AppImage --no-sandbox` (this disables the Chromium sandbox for the UI).
 
-**Windows SmartScreen memperingatkan installer.** Installer belum ditandatangani dengan sertifikat code signing. Pilih **More info > Run anyway** setelah memverifikasi `SHA256SUMS`.
+**Windows SmartScreen warns about the installer.** The installer is not signed with a code signing certificate. Choose **More info > Run anyway** after verifying `SHA256SUMS`.
 
-**"Keychain sistem tidak tersedia".** Buka vault dengan keychain butuh gnome-keyring atau KWallet yang berjalan. Tanpa itu, Termos sengaja menolak karena penyimpanan cadangan Electron tidak aman. Master password tetap bisa dipakai.
+**macOS says the app cannot be opened.** The DMG is not signed. Right-click the app and choose Open, or run `xattr -d com.apple.quarantine /Applications/Termos.app`.
 
-**"Host key BERUBAH".** Fingerprint server berbeda dari yang tersimpan. Kalau server memang diinstal ulang, hapus entrinya di menu **Known hosts** lalu konek lagi. Kalau tidak, jangan lanjutkan.
+**"System keychain unavailable".** Unlocking with the keychain needs a running gnome-keyring or KWallet. Without one, Termos deliberately refuses because Electron's fallback storage is not safe. The master password still works.
 
-**Proxmox: "Sertifikat self-signed belum dipercaya".** Normal untuk Proxmox baru. Cocokkan fingerprint dengan halaman Certificates di Proxmox sebelum mempercayai.
+**"Host key CHANGED".** The server's fingerprint differs from the stored one. If the server was reinstalled, delete its entry in **Known hosts** and connect again. Otherwise, do not continue.
 
-**Sync: "Server di internet harus memakai https://".** Termos hanya menerima `http://` untuk localhost dan alamat jaringan lokal. Pasang server dengan profil `https`.
+**Proxmox: "Self-signed certificate not trusted yet".** Normal for a fresh Proxmox. Compare the fingerprint with Proxmox's Certificates page before trusting it.
 
-**Login sync atau buka vault terasa lambat (2 sampai 3 detik).** Disengaja: Argon2id dengan 64 MiB memperlambat tebakan password.
+**Sync: "Servers on the internet must use https://".** Termos only accepts `http://` for localhost and local-network addresses. Deploy the server with the `https` profile.
 
-## Build dari source
+**Sync login or vault unlock feels slow (2 to 3 seconds).** By design: Argon2id with 64 MiB slows down password guessing.
 
-Kebutuhan: Node.js 24, Git, Python 3, compiler C/C++ (`build-essential` di Debian/Ubuntu, Visual Studio Build Tools di Windows). Untuk paket `.rpm`: `rpm` (`rpmbuild`).
+## Building from source
+
+Requirements: Node.js 24, Git, Python 3, a C/C++ compiler (`build-essential` on Debian/Ubuntu, Visual Studio Build Tools on Windows). For `.rpm` packages: `rpm` (`rpmbuild`).
 
 ```sh
 git clone https://github.com/adriyansyah-mf/TERMOS.git
 cd TERMOS
-npm ci                 # memasang dependency dan mengompilasi node-pty/serialport untuk Electron
-npm run dev            # jalankan mode pengembangan
+npm ci                 # installs dependencies and compiles node-pty/serialport for Electron
+npm run dev            # run in development mode
 ```
 
-Perintah lain:
+Other commands:
 
-| Perintah | Fungsi |
+| Command | Purpose |
 |---|---|
-| `npm run typecheck` | Pemeriksaan TypeScript |
+| `npm run typecheck` | TypeScript checks |
 | `npm run lint` | ESLint |
-| `npm run test:crypto` | Tes unit kriptografi |
-| `npm run build:linux` | Paket AppImage, deb, rpm ke `dist/` |
-| `npm run build:win` | Installer Windows ke `dist/` |
-| `cd server && npm test` | Tes server (menjalankan PostgreSQL sementara di Docker) |
+| `npm run test:crypto` | Cryptography unit tests |
+| `npm run build:linux` | AppImage, deb and rpm packages into `dist/` |
+| `npm run build:win` | Windows installer into `dist/` |
+| `npm run build:mac` | macOS DMG into `dist/` (on macOS) |
+| `cd server && npm test` | Server tests (starts a temporary PostgreSQL in Docker) |
 
-### Membuat release
+### Cutting a release
 
-Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) membangun semua paket di GitHub Actions:
+The workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) builds every package on GitHub Actions:
 
 ```sh
 git tag v0.2.0
 git push origin v0.2.0
 ```
 
-Workflow menjalankan audit dependency, typecheck, lint, dan tes kripto, lalu membangun AppImage/deb/rpm (Ubuntu) dan installer `.exe` (Windows), dan menerbitkan release berisi file-file itu, `SHA256SUMS`, dan attestation. Jalankan manual dari tab Actions untuk build uji tanpa membuat release.
+The workflow runs a dependency audit, typecheck, lint and the crypto tests, builds the packages, and publishes a release containing the files, `SHA256SUMS` and attestations. Run it manually from the Actions tab for a test build without creating a release.
 
-## Struktur proyek
+## Project layout
 
 ```
 src/
-  main/            proses utama Electron: vault, kripto, sesi SSH/Telnet/Serial/PTY,
-                   SFTP, port forwarding, Proxmox, sync, berbagi sesi, IPC
-  preload/         jembatan IPC yang diekspos ke UI (contextBridge)
-  renderer/        UI React: views/ (halaman), components/ (terminal, SFTP, dialog)
-  shared/          tipe data dan definisi API yang dipakai main dan UI
-server/            server sync self-hosted (Node.js + PostgreSQL, Docker)
-test/              tes unit kriptografi
-build/             ikon dan hook packaging (Electron fuses)
-DESIGN.md          arah desain UI
-SECURITY.md        model ancaman dan detail keamanan
+  main/            Electron main process: vault, crypto, SSH/Telnet/Serial/PTY sessions,
+                   SFTP, port forwarding, Proxmox, sync, session sharing, host monitor,
+                   recordings, importers, IPC
+  preload/         IPC bridge exposed to the UI (contextBridge)
+  renderer/        React UI: views/ (pages), components/ (terminal, SFTP, palette, dialogs)
+  shared/          data types and API definitions shared by main and UI
+server/            self-hosted sync server (Node.js + PostgreSQL, Docker)
+test/              cryptography unit tests
+build/             icons and packaging hooks (Electron fuses)
+patches/           patch-package patches (ssh2 post-quantum key exchange)
+DESIGN.md          UI design direction
+SECURITY.md        threat model and security details
 ```
 
-## Belum tersedia
+## Not available yet
 
-- Aplikasi Android/iOS dan build macOS
-- SFTP dua panel (lokal dan server berdampingan)
-- Menyimpan susunan tab/panel (workspace)
-- Isian port knocking di form host
-- Import host dari AWS, DigitalOcean, Azure
-- Autocomplete perintah
+- Android/iOS apps
+- Two-pane SFTP (local and remote side by side)
+- Port knocking field in the host form
+- Import hosts from AWS, DigitalOcean, Azure
+- Command autocomplete
 
-## Lisensi
+## License
 
-Proyek ini dilisensikan di bawah [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
