@@ -45,7 +45,7 @@ jobs:
             files: |
               dist/*.exe
           - name: macos
-            os: macos-14
+            os: macos-15
             files: |
               dist/*.dmg
     steps:
