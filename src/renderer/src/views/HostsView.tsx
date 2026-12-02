@@ -46,7 +46,11 @@ const S = {
     noMatch: 'Tidak ada host yang cocok dengan "%s".',
     groupEmpty: 'Grup ini masih kosong.',
     rowHint: 'Klik dua kali atau tekan Enter pada baris untuk menghubungkan.',
-    rowAria: '%s, %s. Enter untuk menghubungkan'
+    rowAria: '%s, %s. Enter untuk menghubungkan',
+    layout: 'Tampilan',
+    layoutList: 'Daftar',
+    layoutCards: 'Kartu',
+    cardHint: 'Klik dua kali atau tekan Enter pada kartu untuk menghubungkan.'
   },
   en: {
     localAddress: 'local terminal',
@@ -84,7 +88,11 @@ const S = {
     noMatch: 'No hosts match "%s".',
     groupEmpty: 'This group is empty.',
     rowHint: 'Double-click a row or press Enter to connect.',
-    rowAria: '%s, %s. Enter to connect'
+    rowAria: '%s, %s. Enter to connect',
+    layout: 'Layout',
+    layoutList: 'List',
+    layoutCards: 'Cards',
+    cardHint: 'Double-click a card or press Enter to connect.'
   }
 }
 
@@ -101,7 +109,11 @@ export function HostsView(): React.JSX.Element {
   const { openSession, toast } = useStore.getState()
   const t = useT(S)
   const [q, setQ] = useState('')
-  const [groupId, setGroupId] = useState<string | null>(null)
+  const storedGroupId = useStore((s) => s.hostsGroupId)
+  const layout = useStore((s) => s.hostsLayout)
+  const { setHostsGroup: setGroupId, setHostsLayout } = useStore.getState()
+  // A remembered group may have been deleted (here or by sync) meanwhile.
+  const groupId = data.groups.some((g) => g.id === storedGroupId) ? storedGroupId : null
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'label', desc: false })
   const [editing, setEditing] = useState<{ host?: Host } | null>(null)
   const [editingGroup, setEditingGroup] = useState<{ group?: Group } | null>(null)
@@ -203,6 +215,22 @@ export function HostsView(): React.JSX.Element {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
+        <div className="seg" role="group" aria-label={t.layout}>
+          <button
+            className={'btn sm' + (layout === 'list' ? ' on' : '')}
+            aria-pressed={layout === 'list'}
+            onClick={() => setHostsLayout('list')}
+          >
+            {t.layoutList}
+          </button>
+          <button
+            className={'btn sm' + (layout === 'cards' ? ' on' : '')}
+            aria-pressed={layout === 'cards'}
+            onClick={() => setHostsLayout('cards')}
+          >
+            {t.layoutCards}
+          </button>
+        </div>
         <button className="btn" onClick={() => setQuick(true)} title="Ctrl+K">
           {t.quickConnect}
         </button>
@@ -258,6 +286,82 @@ export function HostsView(): React.JSX.Element {
               {t.joinShared}
             </button>
           </div>
+        </div>
+      ) : layout === 'cards' ? (
+        <div className="host-cards">
+          {subGroups.map((g) => (
+            <div
+              key={g.id}
+              className="host-card group"
+              role="button"
+              tabIndex={0}
+              onClick={() => setGroupId(g.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && e.target === e.currentTarget) setGroupId(g.id)
+              }}
+            >
+              <div className="host-card-icon" aria-hidden>
+                ▤
+              </div>
+              <div className="host-card-body">
+                <div className="cell-title ellipsis">{g.label}</div>
+                <div className="muted small">
+                  {fmt(t.hostCount, String(data.hosts.filter((h) => h.groupId === g.id).length))}
+                </div>
+              </div>
+              <button
+                className="btn sm ghost host-card-edit"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setEditingGroup({ group: g })
+                }}
+              >
+                {t.edit}
+              </button>
+            </div>
+          ))}
+          {hosts.map((h) => (
+            <div
+              key={h.id}
+              className="host-card"
+              role="button"
+              tabIndex={0}
+              aria-label={fmt(t.rowAria, h.label, addressOf(h))}
+              title={t.cardHint}
+              onDoubleClick={() => connect(h)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && e.target === e.currentTarget) connect(h)
+              }}
+            >
+              <div className="host-card-icon" aria-hidden>
+                {h.protocol === 'local' ? '>_' : h.protocol.slice(0, 3).toUpperCase()}
+              </div>
+              <div className="host-card-body">
+                <div className="cell-title ellipsis">{h.label}</div>
+                <div className="mono small muted ellipsis">{addressOf(h)}</div>
+                {h.tags.length > 0 && (
+                  <div className="host-card-tags">
+                    {h.tags.map((tag) => (
+                      <span key={tag} className="tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="host-card-actions">
+                <button className="btn sm" onClick={() => connect(h)}>
+                  {t.connect}
+                </button>
+                <button className="btn sm ghost" onClick={() => setEditing({ host: h })}>
+                  {t.edit}
+                </button>
+              </div>
+            </div>
+          ))}
+          {hosts.length === 0 && subGroups.length === 0 && (
+            <div className="muted">{needle ? fmt(t.noMatch, q.trim()) : t.groupEmpty}</div>
+          )}
         </div>
       ) : (
         <table className="table">
@@ -362,7 +466,7 @@ export function HostsView(): React.JSX.Element {
           <button className="btn sm" onClick={joinShared}>
             {t.joinShared}
           </button>
-          <span className="dim small">{t.rowHint}</span>
+          <span className="dim small">{layout === 'cards' ? t.cardHint : t.rowHint}</span>
         </div>
       )}
 

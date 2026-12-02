@@ -587,6 +587,9 @@ button {
   flex: 1;
   min-height: 0;
   padding: 6px 4px 4px 8px;
+  /* xterm's layers (link canvas, helpers, a11y tree) carry their own z-index; keep
+     them inside the pane body so they cannot sit above the pane overlay. */
+  isolation: isolate;
 }
 .pane-body .xterm {
   height: 100%;
@@ -594,6 +597,8 @@ button {
 .pane-overlay {
   position: absolute;
   inset: 26px 0 0;
+  /* Above the terminal canvases, or they swallow clicks on Reconnect / Close. */
+  z-index: 1;
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--bg) 80%, transparent);
@@ -779,4 +784,90 @@ kbd {
   border-radius: 3px;
   border: 1px solid var(--line-strong);
   background: var(--bg-3);
+}
+
+/* Hosts view: list / cards switch and the card grid. */
+.seg {
+  display: inline-flex;
+}
+.seg .btn {
+  border-radius: 0;
+}
+.seg .btn:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.seg .btn:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+  margin-left: -1px;
+}
+.host-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.host-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  min-width: 0;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: default;
+}
+.host-card:hover {
+  border-color: var(--line-strong);
+  background: var(--bg-3);
+}
+.host-card.group {
+  cursor: pointer;
+}
+.host-card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  background: var(--bg-4);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+.host-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.host-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+.host-card-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.host-card-actions,
+.host-card-edit {
+  opacity: 0;
+}
+.host-card:hover .host-card-actions,
+.host-card:focus-within .host-card-actions,
+.host-card:hover .host-card-edit,
+.host-card:focus-within .host-card-edit {
+  opacity: 1;
+}
+@media (hover: none) {
+  .host-card-actions,
+  .host-card-edit {
+    opacity: 1;
+  }
 }

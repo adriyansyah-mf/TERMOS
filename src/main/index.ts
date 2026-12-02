@@ -153,7 +153,8 @@ if (!app.requestSingleInstanceLock()) {
     const isAppOrigin = (url: string | undefined): boolean =>
       !!url &&
       (url.startsWith('termos://app') ||
-        (is.dev && !!process.env['ELECTRON_RENDERER_URL'] &&
+        (is.dev &&
+          !!process.env['ELECTRON_RENDERER_URL'] &&
           url.startsWith(new URL(process.env['ELECTRON_RENDERER_URL']).origin)))
     session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) =>
       cb(CLIPBOARD.has(perm) && isAppOrigin(details.requestingUrl ?? wc.getURL()))

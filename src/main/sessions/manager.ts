@@ -28,6 +28,8 @@ export interface SessionContext {
 interface Session {
   ctx: SessionContext
   backend?: Backend
+  /** Latest size the terminal asked for, kept while the backend is still connecting. */
+  size?: { cols: number; rows: number }
   log?: WriteStream
   inputLine: string
   lastOutputTail: string
@@ -92,8 +94,12 @@ class SessionManager {
 
   setBackend(id: string, backend: Backend): void {
     const s = this.sessions.get(id)
-    if (s) s.backend = backend
-    else backend.close()
+    if (!s) return backend.close()
+    s.backend = backend
+    // The shell was opened at the default size; apply the size the terminal
+    // reported while we were connecting, or full-screen programs (apt's progress
+    // bar, vim, top) draw for the wrong number of rows and leave stray text.
+    if (s.size) backend.resize(s.size.cols, s.size.rows)
   }
 
   answer(requestId: string, value: unknown): void {
@@ -114,7 +120,10 @@ class SessionManager {
   }
 
   resize(id: string, cols: number, rows: number): void {
-    this.sessions.get(id)?.backend?.resize(cols, rows)
+    const s = this.sessions.get(id)
+    if (!s) return
+    s.size = { cols, rows }
+    s.backend?.resize(cols, rows)
   }
 
   close(id: string): void {

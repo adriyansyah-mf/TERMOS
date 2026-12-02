@@ -53,6 +53,10 @@ interface State {
   activeTab: string | null
   requests: PendingRequest[]
   toasts: Toast[]
+  /** Group open in the Hosts view; kept here so it survives switching to a terminal tab. */
+  hostsGroupId: string | null
+  /** Hosts view layout, remembered across restarts. */
+  hostsLayout: HostsLayout
 
   refreshStatus(): Promise<void>
   refreshData(): Promise<void>
@@ -64,9 +68,22 @@ interface State {
   setActiveTab(id: string | null): void
   focusPane(tabId: string, index: number): void
   toggleSftp(tabId: string): void
+  setHostsGroup(id: string | null): void
+  setHostsLayout(layout: HostsLayout): void
   answer(requestId: string, value: unknown): void
   toast(text: string, kind?: Toast['kind']): void
   dismissToast(id: number): void
+}
+
+export type HostsLayout = 'list' | 'cards'
+const LAYOUT_KEY = 'termos.hostsLayout'
+
+function savedLayout(): HostsLayout {
+  try {
+    return localStorage.getItem(LAYOUT_KEY) === 'cards' ? 'cards' : 'list'
+  } catch {
+    return 'list'
+  }
 }
 
 let toastSeq = 0
@@ -95,6 +112,8 @@ export const useStore = create<State>((set, get) => ({
   activeTab: null,
   requests: [],
   toasts: [],
+  hostsGroupId: null,
+  hostsLayout: savedLayout(),
 
   refreshStatus: async () => {
     const status = await api.vaultStatus()
@@ -220,6 +239,16 @@ export const useStore = create<State>((set, get) => ({
         return hostId ? { ...t, sftp: { hostId } } : t
       })
     })),
+
+  setHostsGroup: (id) => set({ hostsGroupId: id }),
+  setHostsLayout: (layout) => {
+    try {
+      localStorage.setItem(LAYOUT_KEY, layout)
+    } catch {
+      /* storage unavailable: keep it for this run only */
+    }
+    set({ hostsLayout: layout })
+  },
 
   answer: (requestId, value) => {
     void api.sessionAnswer(requestId, value)
