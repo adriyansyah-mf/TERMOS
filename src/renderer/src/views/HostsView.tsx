@@ -1,3 +1,4 @@
+import { OsBadge } from '../components/OsBadge'
 import { useMemo, useState } from 'react'
 import type { Group, Host } from '../../../shared/types'
 import { api, errMsg } from '../api'
@@ -333,9 +334,10 @@ export function HostsView(): React.JSX.Element {
                 if (e.key === 'Enter' && e.target === e.currentTarget) connect(h)
               }}
             >
-              <div className="host-card-icon" aria-hidden>
-                {h.protocol === 'local' ? '>_' : h.protocol.slice(0, 3).toUpperCase()}
-              </div>
+              <OsBadge
+                os={h.os}
+                fallback={h.protocol === 'local' ? '>_' : h.protocol.slice(0, 3).toUpperCase()}
+              />
               <div className="host-card-body">
                 <div className="cell-title ellipsis">{h.label}</div>
                 <div className="mono small muted ellipsis">{addressOf(h)}</div>

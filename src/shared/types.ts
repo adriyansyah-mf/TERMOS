@@ -88,6 +88,8 @@ export interface Host extends Entity {
   serial?: { path: string; baudRate: number }
   source?: { kind: 'aws' | 'azure' | 'digitalocean' | 'proxmox' | 'sshconfig'; ref: string }
   lastConnectedAt?: number
+  /** Distro id from the server's /etc/os-release (ubuntu, debian, ...), detected on connect. */
+  os?: string
 }
 
 export interface Identity extends Entity {

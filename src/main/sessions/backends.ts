@@ -66,6 +66,23 @@ function touchHost(host: Host): void {
   vault.upsert<Host>('hosts', { ...host, lastConnectedAt: Date.now() })
 }
 
+/** Ask the server which distro it runs (separate exec channel, so the shell stays clean). */
+function detectOs(conn: Awaited<ReturnType<typeof connectSsh>>, hostId: string): void {
+  conn.client.exec('cat /etc/os-release 2>/dev/null; uname -s 2>/dev/null', (err, ch) => {
+    if (err) return
+    let out = ''
+    ch.on('data', (d: Buffer) => {
+      if (out.length < 8192) out += d.toString('utf8')
+    })
+    ch.on('close', () => {
+      const id = /^ID="?([a-z0-9._-]+)"?$/m.exec(out)?.[1]
+      const os = id ?? (/^Darwin$/m.test(out) ? 'macos' : undefined)
+      const host = vault.find<Host>('hosts', hostId)
+      if (os && host && host.os !== os) vault.upsert<Host>('hosts', { ...host, os })
+    })
+  })
+}
+
 // ── SSH (built-in engine) ────────────────────────────────────────────────────
 
 async function sshBackend(
@@ -97,6 +114,7 @@ async function sshBackend(
   const startup = startupScript(config.startupSnippetId)
   if (startup) stream.write(encode(startup.replace(/\r?\n/g, '\r') + '\r'))
   if (afterConnect) stream.write(encode(afterConnect + '\r'))
+  if (typeof target === 'string' && !afterConnect) detectOs(conn, target)
   if (target && typeof target === 'string' && config.forwardRuleIds?.length)
     startHostForwards(target, conn)
 
