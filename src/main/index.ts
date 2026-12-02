@@ -146,9 +146,21 @@ if (!app.requestSingleInstanceLock()) {
     electronApp.setAppUserModelId('id.termos.app')
     Menu.setApplicationMenu(null)
     protocol.handle('termos', serveRenderer)
-    // Termos never needs camera, microphone, location, notifications or any web permission.
-    session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false))
-    session.defaultSession.setPermissionCheckHandler(() => false)
+    // Termos never needs camera, microphone, location, notifications or any other web
+    // permission. The one exception is the clipboard, for the app's own UI only: the
+    // terminal's copy/paste and the various "copy" buttons go through navigator.clipboard.
+    const CLIPBOARD = new Set(['clipboard-read', 'clipboard-sanitized-write'])
+    const isAppOrigin = (url: string | undefined): boolean =>
+      !!url &&
+      (url.startsWith('termos://app') ||
+        (is.dev && !!process.env['ELECTRON_RENDERER_URL'] &&
+          url.startsWith(new URL(process.env['ELECTRON_RENDERER_URL']).origin)))
+    session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) =>
+      cb(CLIPBOARD.has(perm) && isAppOrigin(details.requestingUrl ?? wc.getURL()))
+    )
+    session.defaultSession.setPermissionCheckHandler(
+      (wc, perm, origin) => CLIPBOARD.has(perm) && isAppOrigin(origin || wc?.getURL())
+    )
     // The page loads nothing from the network; block any other request outright.
     // (SSH, sync and Proxmox traffic runs in the main process, outside this filter.)
     session.defaultSession.webRequest.onBeforeRequest((details, cb) => {

@@ -93,19 +93,43 @@ export const TerminalPane = forwardRef<
     termRef.current = term
     searchRef.current = search
 
-    // Ctrl+Shift+C / Ctrl+Shift+V for copy/paste, like most Linux terminals.
-    term.attachCustomKeyEventHandler((e) => {
-      if (e.type !== 'keydown' || !e.ctrlKey || !e.shiftKey) return true
-      if (e.code === 'KeyC') {
-        const sel = term.getSelection()
-        if (sel) void navigator.clipboard.writeText(sel)
-        return false
-      }
-      if (e.code === 'KeyV') {
-        void navigator.clipboard.readText().then((txt) => term.paste(txt))
-        return false
-      }
+    // Copy/paste shortcuts:
+    // - Ctrl+Shift+C / Ctrl+Shift+V, like most Linux terminals.
+    // - Ctrl+C copies when text is selected (otherwise it is still SIGINT), and
+    //   Ctrl+V pastes, like Windows Terminal.
+    // - Cmd+C / Cmd+V on macOS (there is no application menu to provide them).
+    const copySel = (): boolean => {
+      const sel = term.getSelection()
+      if (!sel) return false
+      void navigator.clipboard.writeText(sel).catch(() => {})
+      term.clearSelection()
       return true
+    }
+    const pasteClip = (): void => {
+      void navigator.clipboard
+        .readText()
+        .then((txt) => txt && term.paste(txt))
+        .catch(() => {})
+    }
+    term.attachCustomKeyEventHandler((e) => {
+      const mod = e.ctrlKey || e.metaKey
+      if (!mod || e.altKey) return true
+      const isC = e.code === 'KeyC'
+      const isV = e.code === 'KeyV'
+      if (!isC && !isV) return true
+      // Swallow keyup/keypress too, so xterm never sends ^V for a handled paste.
+      if (e.type !== 'keydown') return !(isV || (isC && (e.shiftKey || e.metaKey)))
+      if (isC) {
+        if (e.shiftKey || e.metaKey) {
+          copySel()
+          return false
+        }
+        // Plain Ctrl+C: copy if there is a selection, else let ^C through.
+        return !copySel()
+      }
+      e.preventDefault()
+      pasteClip()
+      return false
     })
 
     const sessionId = pane.sessionId
@@ -189,9 +213,13 @@ export const TerminalPane = forwardRef<
           if (!term) return
           const sel = term.getSelection()
           if (sel) {
-            void navigator.clipboard.writeText(sel)
+            void navigator.clipboard.writeText(sel).catch(() => {})
             term.clearSelection()
-          } else void navigator.clipboard.readText().then((x) => term.paste(x))
+          } else
+            void navigator.clipboard
+              .readText()
+              .then((x) => x && term.paste(x))
+              .catch(() => {})
         }}
       />
       {ended && (
