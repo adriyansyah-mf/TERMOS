@@ -25,6 +25,8 @@ export interface ConnConfig {
   port?: number
   username?: string
   password?: string
+  /** 2FA: otpauth://totp URI or base32 secret; codes are answered automatically. */
+  totp?: string
   identityId?: string
   keyId?: string
   useAgent?: boolean
@@ -55,6 +57,7 @@ export const CONFIG_KEYS: (keyof ConnConfig)[] = [
   'port',
   'username',
   'password',
+  'totp',
   'identityId',
   'keyId',
   'useAgent',
@@ -379,6 +382,14 @@ export interface OpenSessionRequest {
   target: SessionTarget
   cols: number
   rows: number
+}
+
+export interface LocalEntry {
+  name: string
+  path: string
+  isDir: boolean
+  size: number
+  mtime: number
 }
 
 export interface SftpEntry {

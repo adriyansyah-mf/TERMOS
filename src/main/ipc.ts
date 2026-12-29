@@ -7,6 +7,7 @@ import { forgetTicket, probeCertificate, proxmoxClient } from './proxmox'
 import { listSerialPorts, openSession } from './sessions/backends'
 import { sessions } from './sessions/manager'
 import { sftpManager } from './sftp'
+import { localHome, localList } from './localfs'
 import { importSshConfig, type ImportResult } from './sshconfig'
 import { sharing } from './sharing'
 import { forgetStats, hostStats, listContainers } from './monitor'
@@ -48,6 +49,8 @@ async function pickImport(kind: ImportKind): Promise<ImportResult | null> {
   const def = defaultImportPath(kind)
   // PuTTY on Windows lives in the registry; elsewhere it is ~/.putty/sessions.
   if (kind === 'putty' && (process.platform === 'win32' || def)) return importHosts(kind, def)
+  // Cloud imports ask the cloud CLI directly, so there is no file to pick.
+  if (kind === 'aws' || kind === 'digitalocean' || kind === 'azure') return importHosts(kind, null)
   const folder = kind === 'securecrt' || kind === 'putty'
   const r = await dialog.showOpenDialog(win!, {
     defaultPath: def ?? app.getPath('home'),
@@ -217,6 +220,11 @@ const handlers: Handlers = {
   sftpUploadPaths: async (id: string, paths: string[], remoteDir: string) => {
     for (const f of paths) await sftpManager.upload(id, f, remoteDir)
   },
+  sftpDownloadTo: async (id: string, items: { path: string; isDir: boolean }[], dir: string) => {
+    for (const it of items) await sftpManager.download(id, it.path, dir, it.isDir)
+  },
+  localHome: () => localHome(),
+  localList: (dir: string) => localList(dir),
 
   pveVersion: (server) => proxmoxClient(server).version(),
   pveProbe: (url) => probeCertificate(url),

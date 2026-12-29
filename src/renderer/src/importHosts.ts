@@ -2,13 +2,16 @@ import { api, errMsg } from './api'
 import { fmt } from './i18n'
 import { useStore } from './store'
 
-export type ImportKind = 'putty' | 'mobaxterm' | 'securecrt' | 'csv'
+export type ImportKind = 'putty' | 'mobaxterm' | 'securecrt' | 'csv' | 'aws' | 'digitalocean' | 'azure'
 
 export const IMPORT_LABELS: Record<ImportKind, string> = {
   putty: 'PuTTY',
   mobaxterm: 'MobaXterm (MobaXterm.ini)',
   securecrt: 'SecureCRT (Sessions folder)',
-  csv: 'CSV (label, address, port, username, protocol, tags)'
+  csv: 'CSV (label, address, port, username, protocol, tags)',
+  aws: 'AWS EC2 (uses the aws CLI)',
+  digitalocean: 'DigitalOcean (uses the doctl CLI)',
+  azure: 'Azure VMs (uses the az CLI)'
 }
 
 const S = {

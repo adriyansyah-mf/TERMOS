@@ -15,6 +15,7 @@ import type {
   ProxyDef,
   SshKey
 } from '../../shared/types'
+import { OTP_PROMPT, parseTotp, totpAt, totpStep } from '../../shared/totp'
 import { vault } from '../vault'
 import { PQ_KEX, registerPqKex } from './pqkex'
 import type { SessionContext } from '../sessions/manager'
@@ -38,6 +39,7 @@ export interface ResolvedHost {
   config: ConnConfig
   username: string
   password?: string
+  totp?: string
   key?: SshKey
 }
 
@@ -62,8 +64,41 @@ export function resolveHost(hostOrId: string | Partial<Host>): ResolvedHost {
     config,
     username: config.username || identity?.username || process.env.USER || 'root',
     password: config.password || identity?.password,
+    totp: config.totp?.trim() || undefined,
     key
   }
+}
+
+/**
+ * Last time step whose code we sent, per secret. Servers running pam_google_authenticator
+ * refuse a code that was already used, so a second connection inside the same 30 s
+ * (terminal + SFTP, a reconnect) sends the next step's code, which the default
+ * window of ±1 step still accepts.
+ */
+const usedTotpSteps = new Map<string, number>()
+
+export function nextTotpCode(value: string): string {
+  const p = parseTotp(value)
+  const now = totpStep(p)
+  const last = usedTotpSteps.get(value) ?? -1
+  const step = last >= now ? Math.min(last + 1, now + 1) : now
+  usedTotpSteps.set(value, step)
+  return totpAt(p, step)
+}
+
+/** Answer keyboard-interactive prompts we can fill ourselves; null if any needs the user. */
+function autoAnswers(
+  r: ResolvedHost,
+  prompts: { prompt: string; echo?: boolean }[]
+): string[] | null {
+  if (!prompts.length) return []
+  const out: string[] = []
+  for (const p of prompts) {
+    if (r.totp && OTP_PROMPT.test(p.prompt)) out.push(nextTotpCode(r.totp))
+    else if (r.password && !p.echo && /password/i.test(p.prompt)) out.push(r.password)
+    else return null
+  }
+  return out
 }
 
 function fail(msg: string): never {
@@ -240,6 +275,7 @@ function connectHop(
   if (r.password) attempts.push('password')
   attempts.push('keyboard-interactive')
   let askedPassword = false
+  let otpSent = false
 
   const cfg: ConnectConfig = {
     host: sock ? undefined : host.address,
@@ -283,15 +319,27 @@ function connectHop(
             type: 'keyboard-interactive',
             username: r.username,
             prompt: (_name, instructions, _lang, prompts, finish) => {
-              if (!ctx) return finish([])
-              if (
-                prompts.length === 1 &&
-                !prompts[0].echo &&
-                r.password &&
-                /password/i.test(prompts[0].prompt)
-              ) {
-                return finish([r.password])
+              // Servers often ask "Password:" and then "Verification code:" in separate
+              // rounds; each round lands here and is answered on its own.
+              const asksOtp = !!r.totp && prompts.some((p) => OTP_PROMPT.test(p.prompt))
+              let auto: string[] | null = null
+              // A second code prompt means the first one was rejected (wrong secret or
+              // clock skew): hand over to the user instead of retrying blindly.
+              if (!asksOtp || !otpSent) {
+                try {
+                  auto = autoAnswers(r, prompts)
+                } catch (err) {
+                  ctx?.emitData(`\x1b[33m2FA: ${(err as Error).message}\x1b[0m\r\n`)
+                }
               }
+              if (auto) {
+                if (asksOtp) {
+                  otpSent = true
+                  ctx?.emitData('\x1b[90m→ 2FA code sent automatically\x1b[0m\r\n')
+                }
+                return finish(auto)
+              }
+              if (!ctx) return finish([])
               ctx
                 .ask<string[] | null>({
                   type: 'prompt',
@@ -353,8 +401,9 @@ export async function connectSsh(
     for (let i = 0; i < hops.length; i++) {
       const hop = hops[i]
       const port = hop.config.port ?? 22
-      if (hop.config.portKnocking?.length && i === 0)
-        await knock(hop.host.address, hop.config.portKnocking)
+      // Rows left at port 0 in the host form are placeholders, not knock steps.
+      const knocks = (hop.config.portKnocking ?? []).filter((k) => k.port > 0)
+      if (knocks.length && i === 0) await knock(hop.host.address, knocks)
       if (i === 0) {
         const proxy = vault.find<ProxyDef>('proxies', hop.config.proxyId)
         sock = await openSocket(proxy, hop.host.address, port, hop.username)

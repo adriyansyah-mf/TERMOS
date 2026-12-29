@@ -651,6 +651,29 @@ button {
   flex-direction: column;
   min-height: 0;
 }
+.sftp.dual {
+  width: 820px;
+}
+.sftp-cols {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.sftp-cols > .sftp-list {
+  flex: 1 1 0;
+  min-width: 0;
+  border-right: 1px solid var(--line);
+}
+.sftp-local {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sftp-local .sftp-list {
+  flex: 1;
+  overflow: auto;
+}
 .sftp.dragover {
   outline: 2px dashed var(--text-2);
   outline-offset: -6px;
@@ -1050,4 +1073,27 @@ kbd {
   background: #121212;
   padding: 6px;
   overflow: auto;
+}
+.totp-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.totp-code {
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--accent);
+  cursor: pointer;
+}
+.totp-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.totp-choices > div {
+  flex-basis: 100%;
 }

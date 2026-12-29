@@ -24,7 +24,7 @@ Termos runs on Linux, Windows and macOS. The optional sync server runs in Docker
 
 | Protocol | Details |
 |---|---|
-| SSH | Built-in engine (ssh2): password, key, SSH agent, agent forwarding, keyboard-interactive (OTP/2FA), environment variables, keepalive, X11 forwarding |
+| SSH | Built-in engine (ssh2): password, key, SSH agent, agent forwarding, keyboard-interactive, automatic TOTP 2FA codes (Google Authenticator QR import), environment variables, keepalive, X11 forwarding |
 | SSH via system OpenSSH | For SSH certificates and FIDO2/YubiKey keys (`ssh` on PATH) |
 | Post-quantum key exchange | `mlkem768x25519-sha256` supported by the built-in engine |
 | Jump hosts | Chain several hosts (equivalent to `ProxyJump`) |
@@ -76,6 +76,7 @@ Termos runs on Linux, Windows and macOS. The optional sync server runs in Docker
 ### SFTP
 
 - Panel beside the terminal: browse folders, upload, download (files and folders), drag and drop files from the desktop
+- Two-pane mode: tick **Two panes** to list a local folder beside the remote one, then send files with **→ Upload** and **← Download**
 - Create folders, rename, delete, change permissions (`chmod`)
 - Open and edit text files in place (up to 2 MB, save with `Ctrl+S`)
 - Transfer progress
@@ -172,6 +173,16 @@ Create a group (**New group**) and fill in the settings shared by every host ins
 
 For SSH certificates or YubiKey/FIDO2, paste the key and its certificate, then choose **SSH engine: System OpenSSH** in the host form.
 
+### Two-factor login (Google Authenticator / TOTP)
+
+For servers that ask for a `Verification code:` after the password (for example `pam_google_authenticator`), Termos can answer the code itself:
+
+1. In the host (or group) form, find **2FA / Google Authenticator (TOTP)**.
+2. Click **Scan QR from image…** and pick a screenshot of the enrollment QR code, or paste the screenshot with `Ctrl+V`, or drop it on the field. A base32 secret or an `otpauth://totp/...` link can also be typed in. Google Authenticator export QR codes (`otpauth-migration://`) work too; if one holds several accounts, pick the right one.
+3. Check that the code shown under the field matches your authenticator app, then save.
+
+On connect, the code is sent automatically (built-in engine, System OpenSSH engine and Mosh). If the server rejects it, Termos stops and asks you to type the code. A second connection within the same 30 seconds (terminal plus SFTP) sends the next period's code, because the server refuses a code that was already used. TOTP depends on the clock: keep the computer's time synced. The secret is stored in the encrypted vault, like passwords.
+
 ### Jump hosts and proxies
 
 In the host form, under **Jump host**, add the intermediate hosts in order. Termos connects to the first host, then forwards the connection to the next, the same as `ssh -J`.
@@ -201,6 +212,14 @@ Mark a host as production and Termos asks for confirmation before sending comman
 ### Importing hosts
 
 Use **Import** in the Hosts view to bring in hosts from `~/.ssh/config`, PuTTY, MobaXterm, SecureCRT or a CSV file.
+
+Cloud hosts come from the vendor CLIs, which must already be installed and signed in:
+
+- **AWS EC2** uses `aws ec2 describe-instances` (running instances; public IP, or private IP if none)
+- **DigitalOcean** uses `doctl compute droplet list` (active droplets; tags are kept)
+- **Azure VMs** uses `az vm list --show-details` (running VMs)
+
+Port knocking is set per host under the host form's connection settings. Knocks run before the SSH connection on the first hop.
 
 ### SFTP
 
@@ -392,9 +411,6 @@ SECURITY.md        threat model and security details
 ## Not available yet
 
 - Android/iOS apps
-- Two-pane SFTP (local and remote side by side)
-- Port knocking field in the host form
-- Import hosts from AWS, DigitalOcean, Azure
 - Command autocomplete
 
 ## License

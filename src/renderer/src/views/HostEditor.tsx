@@ -6,6 +6,7 @@ import { useStore } from '../store'
 import { THEMES } from '../themes'
 import { Check, Field, Modal } from '../components/ui'
 import { VaultSelect } from '../components/VaultSelect'
+import { TotpField } from '../components/TotpField'
 import { fmt, useT } from '../i18n'
 
 const S = {
@@ -15,6 +16,9 @@ const S = {
     port: 'Port',
     password: 'Password',
     sshKey: 'SSH key',
+    totp: '2FA / Google Authenticator (TOTP)',
+    totpHint:
+      'Kode 6 digit diisi otomatis saat server minta "Verification code". Scan QR yang sama dengan yang kamu scan di aplikasi authenticator.',
     none: '(tidak ada)',
     identity: 'Identity (user + password/key tersimpan)',
     jumpHost: 'Jump host (urutan dari yang pertama)',
@@ -42,6 +46,10 @@ const S = {
     envName: 'NAMA',
     envValue: 'nilai',
     addVariable: '+ Variabel',
+    portKnock: 'Port knocking',
+    portKnockHint: 'Port yang diketuk sebelum koneksi SSH (hanya hop pertama). Kosongkan jika tidak dipakai.',
+    knockPort: 'port',
+    addKnock: '+ Ketukan',
     theme: 'Tema terminal',
     defaultOption: '(default)',
     fontSize: 'Ukuran font',
@@ -76,6 +84,9 @@ const S = {
     port: 'Port',
     password: 'Password',
     sshKey: 'SSH key',
+    totp: '2FA / Google Authenticator (TOTP)',
+    totpHint:
+      'The 6-digit code is filled in automatically when the server asks for a "Verification code". Scan the same QR you scanned into your authenticator app.',
     none: '(none)',
     identity: 'Identity (saved user + password/key)',
     jumpHost: 'Jump host (in order of use)',
@@ -103,6 +114,10 @@ const S = {
     envName: 'NAME',
     envValue: 'value',
     addVariable: '+ Variable',
+    portKnock: 'Port knocking',
+    portKnockHint: 'Ports knocked before the SSH connection (first hop only). Leave empty if unused.',
+    knockPort: 'port',
+    addKnock: '+ Knock',
     theme: 'Terminal theme',
     defaultOption: '(default)',
     fontSize: 'Font size',
@@ -155,7 +170,7 @@ function Inherit<K extends keyof ConnConfig>(props: {
   const r = resolveConfigValue({ config: {}, groupId: props.host.groupId }, props.groups, props.k)
   if (r.value === undefined) return null
   const g = props.groups.find((x) => x.id === r.source)
-  const v = props.k === 'password' ? '••••' : String(r.value)
+  const v = props.k === 'password' || props.k === 'totp' ? '••••' : String(r.value)
   return (
     <span>
       {t.inheritedFrom} <b>{g?.label}</b>: {v}
@@ -227,6 +242,9 @@ function ConnFields(props: {
               </select>
             </Field>
           </div>
+          <Field label={t.totp} hint={inh('totp') ?? t.totpHint}>
+            <TotpField value={c.totp} onChange={(totp) => set({ totp })} />
+          </Field>
           <Field label={t.identity} hint={inh('identityId')}>
             <select
               className="select"
@@ -416,6 +434,56 @@ function ConnFields(props: {
                 onClick={() => set({ env: [...(c.env ?? []), { key: '', value: '' }] })}
               >
                 {t.addVariable}
+              </button>
+            </div>
+          </Field>
+          <Field label={t.portKnock} hint={t.portKnockHint}>
+            {(c.portKnocking ?? []).map((k, i) => (
+              <div className="row" key={i} style={{ marginBottom: 6 }}>
+                <input
+                  className="input mono"
+                  placeholder={t.knockPort}
+                  inputMode="numeric"
+                  value={k.port || ''}
+                  onChange={(ev) => {
+                    const port = parseInt(ev.target.value.replace(/\D/g, ''), 10) || 0
+                    set({
+                      portKnocking: c.portKnocking!.map((x, j) => (j === i ? { ...x, port } : x))
+                    })
+                  }}
+                />
+                <select
+                  className="input"
+                  value={k.protocol}
+                  onChange={(ev) =>
+                    set({
+                      portKnocking: c.portKnocking!.map((x, j) =>
+                        j === i ? { ...x, protocol: ev.target.value as 'tcp' | 'udp' } : x
+                      )
+                    })
+                  }
+                >
+                  <option value="tcp">TCP</option>
+                  <option value="udp">UDP</option>
+                </select>
+                <button
+                  className="btn sm ghost"
+                  onClick={() =>
+                    set({ portKnocking: c.portKnocking!.filter((_, j) => j !== i) })
+                  }
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            <div>
+              <button
+                className="btn sm"
+                onClick={() =>
+                  set({ portKnocking: [...(c.portKnocking ?? []), { port: 0, protocol: 'tcp' }] })
+                }
+              >
+                {t.addKnock}
               </button>
             </div>
           </Field>

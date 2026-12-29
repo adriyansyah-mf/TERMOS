@@ -7,7 +7,8 @@ import * as pty from 'node-pty'
 import { SerialPort } from 'serialport'
 import type { Client, ClientChannel } from 'ssh2'
 import type { Host, OpenSessionRequest, ProxmoxServer, Snippet } from '../../shared/types'
-import { connectSsh, resolveHost, type ResolvedHost } from '../ssh/connect'
+import { OTP_PROMPT } from '../../shared/totp'
+import { connectSsh, nextTotpCode, resolveHost, type ResolvedHost } from '../ssh/connect'
 import { setupX11 } from '../ssh/x11'
 import { startHostForwards } from '../forwards'
 import { proxmoxClient } from '../proxmox'
@@ -165,7 +166,8 @@ function ptyBackend(
   cols: number,
   rows: number,
   cleanup?: () => void,
-  charset?: string
+  charset?: string,
+  totp?: string
 ): Backend {
   const proc = pty.spawn(file, args, {
     name: 'xterm-256color',
@@ -178,7 +180,29 @@ function ptyBackend(
     >,
     encoding: charset && !/^utf-?8$/i.test(charset) ? charset : 'utf8'
   })
-  proc.onData((d) => ctx.emitData(d))
+  // 2FA for the system ssh binary: type the code when the login asks for it. Only
+  // once and only during login, so a rejected code or a later prompt is the user's.
+  let otpTail = ''
+  let otpArmed = !!totp
+  const otpDeadline = Date.now() + 120_000
+  proc.onData((d) => {
+    ctx.emitData(d)
+    if (!otpArmed) return
+    if (Date.now() > otpDeadline) {
+      otpArmed = false
+      return
+    }
+    otpTail = (otpTail + d).slice(-200)
+    const line = otpTail.split(/\r?\n/).pop() ?? ''
+    if (OTP_PROMPT.test(line) && /:\s*$/.test(line)) {
+      otpArmed = false
+      try {
+        proc.write(nextTotpCode(totp!) + '\r')
+      } catch (err) {
+        ctx.emitData(`\r\n\x1b[33m2FA: ${(err as Error).message}\x1b[0m\r\n`)
+      }
+    }
+  })
   proc.onExit(({ exitCode }) => {
     cleanup?.()
     ctx.emitData(fmt(tr(S).procDone, String(exitCode)))
@@ -452,7 +476,16 @@ async function connectHost(
       const key = tempKeyFile(r)
       const sshCmd = ['ssh', '-p', String(config.port ?? 22), ...key.args].join(' ')
       const args = [`--ssh=${sshCmd}`, `${r.username}@${host.address}`]
-      return ptyBackend(ctx, config.moshCommand || 'mosh', args, cols, rows, key.cleanup)
+      return ptyBackend(
+        ctx,
+        config.moshCommand || 'mosh',
+        args,
+        cols,
+        rows,
+        key.cleanup,
+        undefined,
+        r.totp
+      )
     }
     case 'ssh':
     default:
@@ -460,7 +493,7 @@ async function connectHost(
         const key = tempKeyFile(r)
         const args = [...key.args, ...(config.x11Forwarding ? ['-X'] : []), ...opensshArgs(r)]
         if (afterConnect) args.push('-t', afterConnect)
-        return ptyBackend(ctx, 'ssh', args, cols, rows, key.cleanup, config.charset)
+        return ptyBackend(ctx, 'ssh', args, cols, rows, key.cleanup, config.charset, r.totp)
       }
       return sshBackend(ctx, target, cols, rows, afterConnect)
   }

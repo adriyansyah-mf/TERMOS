@@ -11,6 +11,7 @@ import type {
   SessionEvent,
   Settings,
   SftpEntry,
+  LocalEntry,
   RecordingInfo,
   SshKey,
   VaultData
@@ -194,7 +195,9 @@ export interface TermosApi {
   keyFingerprint(keyId: string): string
   importSshConfig(): ImportResult
   /** PuTTY reads the registry on Windows; the others ask for a file or folder. Null if cancelled. */
-  importHosts(kind: 'putty' | 'mobaxterm' | 'securecrt' | 'csv'): ImportResult | null
+  importHosts(
+    kind: 'putty' | 'mobaxterm' | 'securecrt' | 'csv' | 'aws' | 'digitalocean' | 'azure'
+  ): ImportResult | null
 
   forwardStatus(): ForwardStatus[]
   forwardStart(ruleId: string): void
@@ -215,6 +218,14 @@ export interface TermosApi {
   /** Asks for local files, then uploads them. Returns how many were chosen. */
   sftpUploadDialog(sftpId: string, remoteDir: string): number
   sftpUploadPaths(sftpId: string, localPaths: string[], remoteDir: string): void
+  /** Downloads remote items into a known local folder (dual-pane mode). */
+  sftpDownloadTo(
+    sftpId: string,
+    remotePaths: { path: string; isDir: boolean }[],
+    localDir: string
+  ): void
+  localHome(): string
+  localList(dir: string): LocalEntry[]
 
   pveVersion(server: ProxmoxServer): { version: string; release: string }
   pveProbe(url: string): { fingerprint: string; subject: string }

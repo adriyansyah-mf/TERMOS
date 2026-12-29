@@ -6,8 +6,11 @@ import { newId } from '../shared/merge'
 import type { Group, Host, Protocol } from '../shared/types'
 import type { ImportResult } from './sshconfig'
 import { vault } from './vault'
+import { readCloud, type CloudKind } from './cloudImport'
 
-export type ImportKind = 'putty' | 'mobaxterm' | 'securecrt' | 'csv'
+export type ImportKind = 'putty' | 'mobaxterm' | 'securecrt' | 'csv' | CloudKind
+
+const CLOUD: CloudKind[] = ['aws', 'digitalocean', 'azure']
 
 interface Found {
   ref: string
@@ -23,7 +26,10 @@ const GROUP_LABEL: Record<ImportKind, string> = {
   putty: 'PuTTY',
   mobaxterm: 'MobaXterm',
   securecrt: 'SecureCRT',
-  csv: 'CSV'
+  csv: 'CSV',
+  aws: 'AWS EC2',
+  digitalocean: 'DigitalOcean',
+  azure: 'Azure VMs'
 }
 
 /** Where each app keeps its sessions by default (null: ask the user). */
@@ -48,7 +54,10 @@ export function defaultImportPath(kind: ImportKind): string | null {
       ),
       join(homedir(), '.vandyke', 'SecureCRT', 'Config', 'Sessions')
     ],
-    csv: []
+    csv: [],
+    aws: [],
+    digitalocean: [],
+    azure: []
   }
   return candidates[kind].find((p) => existsSync(p)) ?? null
 }
@@ -309,6 +318,7 @@ export async function importHosts(kind: ImportKind, path: string | null): Promis
       : process.platform === 'win32'
         ? await readPuttyRegistry()
         : []
+  else if (CLOUD.includes(kind as CloudKind)) found = await readCloud(kind as CloudKind)
   else if (!path) throw new Error('no file chosen')
   else if (kind === 'mobaxterm') found = readMobaXterm(path)
   else if (kind === 'securecrt') found = readSecureCrt(path)

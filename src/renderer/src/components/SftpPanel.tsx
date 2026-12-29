@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { TransferProgress } from '../../../shared/api'
-import type { SftpEntry } from '../../../shared/types'
+import type { LocalEntry, SftpEntry } from '../../../shared/types'
 import { api, bridge, errMsg } from '../api'
 import { fmt, useT } from '../i18n'
 import { useStore } from '../store'
@@ -34,7 +34,12 @@ const S = {
     hiddenFiles: 'file tersembunyi',
     connecting: 'Menghubungkan…',
     transferDone: 'selesai',
-    dropHint: 'Seret file ke sini untuk mengunggah · klik dua kali file teks untuk mengedit'
+    dropHint: 'Seret file ke sini untuk mengunggah · klik dua kali file teks untuk mengedit',
+    twoPanes: 'Dua panel',
+    localPane: 'Lokal',
+    sendToRemote: '→ Unggah',
+    sendToLocal: '← Unduh',
+    localEmpty: 'Folder kosong'
   },
   en: {
     saved: 'Saved',
@@ -62,7 +67,12 @@ const S = {
     hiddenFiles: 'hidden files',
     connecting: 'Connecting…',
     transferDone: 'done',
-    dropHint: 'Drag files here to upload · double-click a text file to edit'
+    dropHint: 'Drag files here to upload · double-click a text file to edit',
+    twoPanes: 'Two panes',
+    localPane: 'Local',
+    sendToRemote: '→ Upload',
+    sendToLocal: '← Download',
+    localEmpty: 'Empty folder'
   }
 }
 
@@ -149,6 +159,26 @@ export function SftpPanel(props: { hostId: string; onClose(): void }): React.JSX
   const [editing, setEditing] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
   const [showHidden, setShowHidden] = useState(false)
+  // Dual-pane mode: a local folder listed beside the remote one.
+  const [dual, setDual] = useState(false)
+  const [localCwd, setLocalCwd] = useState('')
+  const [localEntries, setLocalEntries] = useState<LocalEntry[]>([])
+  const [localSelected, setLocalSelected] = useState<Set<string>>(new Set())
+
+  const loadLocal = useCallback(async (dir: string) => {
+    try {
+      const list = await api.localList(dir)
+      setLocalEntries(list)
+      setLocalCwd(dir)
+      setLocalSelected(new Set())
+    } catch (e) {
+      toast(errMsg(e), 'error')
+    }
+  }, [toast])
+
+  useEffect(() => {
+    if (dual && !localCwd) void api.localHome().then(loadLocal)
+  }, [dual, localCwd, loadLocal])
 
   useEffect(() => {
     let id: string | null = null
@@ -256,7 +286,7 @@ export function SftpPanel(props: { hostId: string; onClose(): void }): React.JSX
 
   return (
     <div
-      className={'sftp' + (dragOver ? ' dragover' : '')}
+      className={'sftp' + (dragOver ? ' dragover' : '') + (dual ? ' dual' : '')}
       onDragOver={(e) => {
         e.preventDefault()
         setDragOver(true)
@@ -382,7 +412,49 @@ export function SftpPanel(props: { hostId: string; onClose(): void }): React.JSX
           >
             {t.delete}
           </button>
+          {dual && (
+            <>
+              <button
+                className="btn sm"
+                disabled={!sftpId || !localSelected.size}
+                onClick={() => {
+                  const paths = localEntries
+                    .filter((e) => localSelected.has(e.path))
+                    .map((e) => e.path)
+                  void run(
+                    () => api.sftpUploadPaths(sftpId!, paths, cwd),
+                    fmt(t.uploadedItemsN, String(paths.length))
+                  )
+                }}
+              >
+                {t.sendToRemote}
+              </button>
+              <button
+                className="btn sm"
+                disabled={!chosen.length || !localCwd}
+                onClick={() =>
+                  void api
+                    .sftpDownloadTo(
+                      sftpId!,
+                      chosen.map((c) => ({ path: c.path, isDir: c.isDir })),
+                      localCwd
+                    )
+                    .then(() => loadLocal(localCwd), (e) => toast(errMsg(e), 'error'))
+                }
+              >
+                {t.sendToLocal}
+              </button>
+            </>
+          )}
           <label className="row small dim" style={{ marginLeft: 'auto' }}>
+            <input
+              type="checkbox"
+              checked={dual}
+              onChange={(e) => setDual(e.target.checked)}
+            />
+            {t.twoPanes}
+          </label>
+          <label className="row small dim">
             <input
               type="checkbox"
               checked={showHidden}
@@ -397,6 +469,7 @@ export function SftpPanel(props: { hostId: string; onClose(): void }): React.JSX
           {error}
         </div>
       )}
+      <div className="sftp-cols">
       <div className="sftp-list">
         {!sftpId && (
           <div className="dim small" style={{ padding: 10 }}>
@@ -433,6 +506,72 @@ export function SftpPanel(props: { hostId: string; onClose(): void }): React.JSX
             <span className="perm">{modeString(e.mode)}</span>
           </button>
         ))}
+      </div>
+      {dual && (
+        <div className="sftp-local">
+          <div className="sftp-head">
+            <div className="row">
+              <strong>{t.localPane}</strong>
+              <span className="grow" />
+            </div>
+            <form
+              className="row"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void loadLocal(localCwd)
+              }}
+            >
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => void loadLocal(localCwd.replace(/[\\/][^\\/]+[\\/]?$/, '') || localCwd)}
+              >
+                {t.up}
+              </button>
+              <input
+                className="input mono small"
+                style={{ padding: '3px 8px' }}
+                value={localCwd}
+                onChange={(e) => setLocalCwd(e.target.value)}
+              />
+            </form>
+          </div>
+          <div className="sftp-list">
+            {localEntries.length === 0 && (
+              <div className="dim small" style={{ padding: 10 }}>
+                {t.localEmpty}
+              </div>
+            )}
+            {localEntries
+              .filter((e) => showHidden || !e.name.startsWith('.'))
+              .map((e) => (
+                <button
+                  key={e.path}
+                  className={'sftp-item' + (localSelected.has(e.path) ? ' selected' : '')}
+                  title={e.path}
+                  aria-pressed={localSelected.has(e.path)}
+                  onClick={(ev) => {
+                    const next = new Set(ev.ctrlKey || ev.metaKey ? localSelected : [])
+                    if (next.has(e.path)) next.delete(e.path)
+                    else next.add(e.path)
+                    setLocalSelected(next)
+                  }}
+                  onDoubleClick={() => {
+                    if (e.isDir) void loadLocal(e.path)
+                  }}
+                >
+                  <span className={'ellipsis' + (e.isDir ? ' cell-title' : '')}>
+                    {e.name}
+                    {e.isDir ? '/' : ''}
+                  </span>
+                  <span className="size">{e.isDir ? '' : formatBytes(e.size)}</span>
+                  <span className="date">{new Date(e.mtime).toLocaleDateString()}</span>
+                  <span className="perm"></span>
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
       </div>
       {Object.values(transfers).length > 0 && (
         <div className="transfers">
