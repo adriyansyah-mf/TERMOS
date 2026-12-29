@@ -179,7 +179,12 @@ For servers that ask for a `Verification code:` after the password (for example 
 
 1. In the host (or group) form, find **2FA / Google Authenticator (TOTP)**.
 2. Click **Scan QR from image…** and pick a screenshot of the enrollment QR code, or paste the screenshot with `Ctrl+V`, or drop it on the field. A base32 secret or an `otpauth://totp/...` link can also be typed in. Google Authenticator export QR codes (`otpauth-migration://`) work too; if one holds several accounts, pick the right one.
-3. Check that the code shown under the field matches your authenticator app, then save.
+3. Check that the code shown under the field matches your authenticator app.
+4. Choose **Send the 2FA code as**:
+   - **Automatic** (default): the code answers a `Verification code:` prompt. If no password is saved, the `Password:` prompt gets the code too.
+   - **The password**: the server's password *is* the authenticator code, even if a password is saved.
+   - **Password + code**: the saved password followed by the code, typed as one password (common with RADIUS setups).
+5. Save.
 
 On connect, the code is sent automatically (built-in engine, System OpenSSH engine and Mosh). If the server rejects it, Termos stops and asks you to type the code. A second connection within the same 30 seconds (terminal plus SFTP) sends the next period's code, because the server refuses a code that was already used. TOTP depends on the clock: keep the computer's time synced. The secret is stored in the encrypted vault, like passwords.
 

@@ -27,6 +27,12 @@ export interface ConnConfig {
   password?: string
   /** 2FA: otpauth://totp URI or base32 secret; codes are answered automatically. */
   totp?: string
+  /**
+   * Where the code goes. 'auto' (default): a "Verification code" prompt gets it, and so
+   * does the password prompt when no password is saved. 'password': the code IS the
+   * password. 'append': saved password followed by the code.
+   */
+  totpMode?: 'auto' | 'password' | 'append'
   identityId?: string
   keyId?: string
   useAgent?: boolean
@@ -58,6 +64,7 @@ export const CONFIG_KEYS: (keyof ConnConfig)[] = [
   'username',
   'password',
   'totp',
+  'totpMode',
   'identityId',
   'keyId',
   'useAgent',

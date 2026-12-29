@@ -40,6 +40,7 @@ export interface ResolvedHost {
   username: string
   password?: string
   totp?: string
+  totpMode?: 'auto' | 'password' | 'append'
   key?: SshKey
 }
 
@@ -65,6 +66,7 @@ export function resolveHost(hostOrId: string | Partial<Host>): ResolvedHost {
     username: config.username || identity?.username || process.env.USER || 'root',
     password: config.password || identity?.password,
     totp: config.totp?.trim() || undefined,
+    totpMode: config.totpMode ?? 'auto',
     key
   }
 }
@@ -86,6 +88,32 @@ export function nextTotpCode(value: string): string {
   return totpAt(p, step)
 }
 
+/** True when the password the server asks for is (or ends with) the TOTP code. */
+export function codeInPassword(r: ResolvedHost): boolean {
+  if (!r.totp) return false
+  if (r.totpMode === 'password' || r.totpMode === 'append') return true
+  return !r.password
+}
+
+/** Whether we have something to answer a password prompt with. */
+export function hasLoginPassword(r: ResolvedHost): boolean {
+  return !!r.password || codeInPassword(r)
+}
+
+/** What to send for a password prompt. Burns a TOTP step when the code is part of it. */
+export function loginPassword(r: ResolvedHost): string | undefined {
+  if (!codeInPassword(r)) return r.password
+  const code = nextTotpCode(r.totp!)
+  return r.totpMode === 'append' ? (r.password ?? '') + code : code
+}
+
+/** Does answering this prompt need a fresh TOTP code? */
+export function promptWantsCode(r: ResolvedHost, prompt: string): boolean {
+  if (!r.totp) return false
+  if (OTP_PROMPT.test(prompt)) return true
+  return /password/i.test(prompt) && codeInPassword(r)
+}
+
 /** Answer keyboard-interactive prompts we can fill ourselves; null if any needs the user. */
 function autoAnswers(
   r: ResolvedHost,
@@ -95,7 +123,8 @@ function autoAnswers(
   const out: string[] = []
   for (const p of prompts) {
     if (r.totp && OTP_PROMPT.test(p.prompt)) out.push(nextTotpCode(r.totp))
-    else if (r.password && !p.echo && /password/i.test(p.prompt)) out.push(r.password)
+    else if (!p.echo && /password/i.test(p.prompt) && hasLoginPassword(r))
+      out.push(loginPassword(r)!)
     else return null
   }
   return out
@@ -272,10 +301,11 @@ function connectHop(
   const attempts: AuthenticationType[] = []
   if (r.key) attempts.push('publickey')
   if (agent) attempts.push('agent')
-  if (r.password) attempts.push('password')
+  if (hasLoginPassword(r)) attempts.push('password')
   attempts.push('keyboard-interactive')
   let askedPassword = false
   let otpSent = false
+  let probedNone = false
 
   const cfg: ConnectConfig = {
     host: sock ? undefined : host.address,
@@ -297,6 +327,12 @@ function connectHop(
       )
     },
     authHandler: (methodsLeft, _partial, next) => {
+      // Ask which methods the server takes before spending a one-time code on one it
+      // would refuse anyway (the same "none" probe OpenSSH's client starts with).
+      if (!methodsLeft && !probedNone && r.totp) {
+        probedNone = true
+        return next({ type: 'none', username: r.username } as never)
+      }
       const allowed = (m: string): boolean =>
         !methodsLeft || methodsLeft.includes(m as AuthenticationType)
       while (attempts.length) {
@@ -311,8 +347,19 @@ function connectHop(
         }
         if (m === 'agent' && allowed('publickey') && agent)
           return next({ type: 'agent', username: r.username, agent } as never)
-        if (m === 'password' && allowed('password') && r.password) {
-          return next({ type: 'password', username: r.username, password: r.password })
+        if (m === 'password' && allowed('password') && hasLoginPassword(r)) {
+          let password: string | undefined
+          try {
+            password = loginPassword(r)
+          } catch (err) {
+            ctx?.emitData(`\x1b[33m2FA: ${(err as Error).message}\x1b[0m\r\n`)
+            continue
+          }
+          if (codeInPassword(r)) {
+            otpSent = true
+            ctx?.emitData('\x1b[90m→ 2FA code sent as the password\x1b[0m\r\n')
+          }
+          return next({ type: 'password', username: r.username, password: password! })
         }
         if (m === 'keyboard-interactive' && allowed('keyboard-interactive')) {
           return next({
@@ -321,7 +368,7 @@ function connectHop(
             prompt: (_name, instructions, _lang, prompts, finish) => {
               // Servers often ask "Password:" and then "Verification code:" in separate
               // rounds; each round lands here and is answered on its own.
-              const asksOtp = !!r.totp && prompts.some((p) => OTP_PROMPT.test(p.prompt))
+              const asksOtp = prompts.some((p) => promptWantsCode(r, p.prompt))
               let auto: string[] | null = null
               // A second code prompt means the first one was rejected (wrong secret or
               // clock skew): hand over to the user instead of retrying blindly.

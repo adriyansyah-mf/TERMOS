@@ -3,6 +3,16 @@
 All notable changes to Termos are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 Releases before 0.6.0 are described on the [GitHub releases page](https://github.com/adriyansyah-mf/TERMOS/releases).
 
+## [0.6.1] - 2026-12-29
+
+### Added
+
+- **2FA code as the password.** A new **Send the 2FA code as** setting for hosts whose SSH password *is* the authenticator code (**The password**), or the saved password followed by the code (**Password + code**). **Automatic** now also sends the code at the `Password:` prompt when no password is saved. Works with both the `password` and `keyboard-interactive` methods, and with the System OpenSSH and Mosh engines.
+
+### Fixed
+
+- With a TOTP secret set, Termos first asks the server which login methods it accepts, so a one-time code is never spent on a method the server would refuse.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added
@@ -23,4 +33,5 @@ Releases before 0.6.0 are described on the [GitHub releases page](https://github
 - Empty port-knocking rows (port 0) left in the host form are now skipped instead of being knocked.
 - A keyboard-interactive round with no prompts no longer opens an empty dialog.
 
+[0.6.1]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.5.1...v0.6.0

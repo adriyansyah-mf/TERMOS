@@ -18,7 +18,11 @@ const S = {
     sshKey: 'SSH key',
     totp: '2FA / Google Authenticator (TOTP)',
     totpHint:
-      'Kode 6 digit diisi otomatis saat server minta "Verification code". Scan QR yang sama dengan yang kamu scan di aplikasi authenticator.',
+      'Kode 6 digit diisi otomatis saat login. Scan QR yang sama dengan yang kamu scan di aplikasi authenticator.',
+    totpMode: 'Kode 2FA dikirim sebagai',
+    totpModeAuto: 'Otomatis: jawaban "Verification code"; juga jadi password kalau password kosong',
+    totpModePassword: 'Password (password = kode authenticator)',
+    totpModeAppend: 'Password + kode (password tersimpan diikuti kode)',
     none: '(tidak ada)',
     identity: 'Identity (user + password/key tersimpan)',
     jumpHost: 'Jump host (urutan dari yang pertama)',
@@ -86,7 +90,11 @@ const S = {
     sshKey: 'SSH key',
     totp: '2FA / Google Authenticator (TOTP)',
     totpHint:
-      'The 6-digit code is filled in automatically when the server asks for a "Verification code". Scan the same QR you scanned into your authenticator app.',
+      'The 6-digit code is filled in automatically at login. Scan the same QR you scanned into your authenticator app.',
+    totpMode: 'Send the 2FA code as',
+    totpModeAuto: 'Automatic: answer to "Verification code"; also the password when none is saved',
+    totpModePassword: 'The password (password = authenticator code)',
+    totpModeAppend: 'Password + code (saved password followed by the code)',
     none: '(none)',
     identity: 'Identity (saved user + password/key)',
     jumpHost: 'Jump host (in order of use)',
@@ -245,6 +253,21 @@ function ConnFields(props: {
           <Field label={t.totp} hint={inh('totp') ?? t.totpHint}>
             <TotpField value={c.totp} onChange={(totp) => set({ totp })} />
           </Field>
+          {(c.totp || inh('totp')) && (
+            <Field label={t.totpMode} hint={inh('totpMode')}>
+              <select
+                className="select"
+                value={c.totpMode ?? ''}
+                onChange={(e) =>
+                  set({ totpMode: (e.target.value || undefined) as ConnConfig['totpMode'] })
+                }
+              >
+                <option value="">{t.totpModeAuto}</option>
+                <option value="password">{t.totpModePassword}</option>
+                <option value="append">{t.totpModeAppend}</option>
+              </select>
+            </Field>
+          )}
           <Field label={t.identity} hint={inh('identityId')}>
             <select
               className="select"
