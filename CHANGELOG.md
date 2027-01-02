@@ -5,6 +5,18 @@ Releases before 0.6.0 are described on the [GitHub releases page](https://github
 
 ## [Unreleased]
 
+## [0.8.2] - 2027-01-02
+
+### Added
+
+- **Restart and Stop in the Containers panel.** Docker and Podman containers listed in the side panel now have **Restart** and **Stop** next to **Open shell**. The full set (start, pause, kill, remove, logs) stays in the **Docker** button.
+- **Syntax highlighting in the Infrastructure as Code editor.** Terraform / OpenTofu (HCL) code is colored: blocks, attributes, strings, `${}` interpolation, numbers, `true` / `false` / `null`, functions, references such as `var.` and `local.`, and comments.
+
+### Fixed
+
+- **Dialogs close with Esc again while a terminal has focus.** The terminal swallowed the key, so dialogs such as the Docker manager could not be closed with Esc. With two dialogs open, Esc closes only the top one, and the key is no longer sent to the shell.
+- **The Docker manager has a Close button.**
+
 ## [0.8.1] - 2027-01-02
 
 ### Fixed

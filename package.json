@@ -1,7 +1,7 @@
 {
   "name": "termos",
   "productName": "Termos",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Termos: SSH client, SFTP, port forwarding and Proxmox manager",
   "license": "MIT",
   "main": "./out/main/index.js",
@@ -28,6 +28,7 @@
     "test:docker": "esbuild test/docker.test.ts --bundle --platform=node --format=esm --outfile=out/test/docker.test.mjs --log-level=warning && node --test out/test/docker.test.mjs",
     "test:hardening": "esbuild test/hardening.test.ts --bundle --platform=node --format=esm --outfile=out/test/hardening.test.mjs --log-level=warning && node --test out/test/hardening.test.mjs",
     "test:iac": "esbuild test/iac.test.ts --bundle --platform=node --format=esm --outfile=out/test/iac.test.mjs --log-level=warning && node --test out/test/iac.test.mjs",
+    "test:hcl": "esbuild test/hcl.test.ts --bundle --platform=node --format=esm --outfile=out/test/hcl.test.mjs --log-level=warning && node --test out/test/hcl.test.mjs",
     "test:crypto": "esbuild test/crypto.test.ts --bundle --platform=node --format=esm --outfile=out/test/crypto.test.mjs --log-level=warning && node --test out/test/crypto.test.mjs"
   },
   "dependencies": {
