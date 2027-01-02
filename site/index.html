@@ -5,16 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Termos: the SSH client for sysadmins</title>
 <meta name="description" content="Desktop SSH, SFTP, Telnet and serial client with an encrypted vault, Proxmox control, self-hosted end-to-end encrypted sync and a local MCP server for AI agents. Linux, Windows and macOS. MIT licensed.">
+<meta name="theme-color" content="#141414">
 <meta property="og:title" content="Termos: the SSH client for sysadmins">
 <meta property="og:description" content="Hosts, keys and passwords in one encrypted vault. SSH, SFTP, port forwarding, Proxmox and team sync through your own server.">
 <meta property="og:image" content="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim')</script>
 </head>
-<body>
+<body class="home">
 <header class="top"><div class="wrap"><nav>
   <a class="brand" href="./"><img src="icon.png" alt="">Termos</a>
   <span class="sp"></span>
+  <a class="l opt" href="#why">Why Termos</a>
   <a class="l opt" href="#features">Features</a>
   <a class="l opt" href="#agents">AI agents</a>
   <a class="l opt" href="#download">Download</a>
@@ -23,78 +27,271 @@
 </nav></div></header>
 
 <main>
-<div class="wrap">
-  <div class="hero">
-    <div>
-      <h1>The SSH client for sysadmins</h1>
-      <p class="lead">Hosts, keys and passwords in one encrypted vault. SSH, Telnet and serial terminals, SFTP, port forwarding and Proxmox in a single desktop app. Sync across devices and share with your team through a server you run yourself.</p>
-      <div class="row">
-        <a class="btn primary" href="#download">Download <span id="hero-ver"></span></a>
-        <a class="btn" href="docs/">Read the docs</a>
-        <a class="btn" href="https://github.com/adriyansyah-mf/TERMOS">Source on GitHub</a>
-      </div>
-      <div class="facts">
-        <span>Linux, Windows, macOS</span>
-        <span>End-to-end encrypted sync</span>
-        <span>Self-hosted server</span>
-        <span>MIT licensed</span>
-      </div>
+<!-- hero -->
+<section class="hero2">
+  <div class="gridbg"></div>
+  <div class="wrap in">
+    <a class="pill" href="docs/#mcp"><b>New</b> Let AI agents use your servers through MCP</a>
+    <h1><span class="grad">The SSH client that runs your whole fleet.</span></h1>
+    <p class="lede">Terminals, SFTP, port forwarding and Proxmox in one fast desktop app. Your hosts, keys and passwords stay in an encrypted vault, and sync to your team through a server you own.</p>
+    <div class="row">
+      <a class="btn primary lg" href="#download">Download <span id="hero-ver"></span></a>
+      <a class="btn lg" href="docs/">Read the docs</a>
+      <a class="btn lg" href="https://github.com/adriyansyah-mf/TERMOS">Star on GitHub</a>
     </div>
+    <p class="meta"><span>Linux</span><span>Windows</span><span>macOS</span><span>Free and MIT licensed</span></p>
 
-    <div class="app" role="img" aria-label="Termos window: sidebar, a terminal tab connected to web-1 and the SFTP panel beside it">
-      <div class="bar"><i></i><i></i><i></i><b>Termos</b></div>
-      <div class="body">
-        <div class="side">
-          <div class="on">Hosts <kbd>Ctrl 1</kbd></div>
-          <div>Keychain <kbd>Ctrl 2</kbd></div>
-          <div>Snippets <kbd>Ctrl 3</kbd></div>
-          <div>Port forwarding <kbd>Ctrl 4</kbd></div>
-          <div>Proxmox <kbd>Ctrl 5</kbd></div>
-          <div>Known hosts <kbd>Ctrl 6</kbd></div>
-          <div>History <kbd>Ctrl 7</kbd></div>
-          <div>Sync &amp; team <kbd>Ctrl 8</kbd></div>
-          <div>Settings <kbd>Ctrl 9</kbd></div>
-        </div>
-        <div class="main">
-          <div class="tabs"><span class="on">web-1</span><span>db-primary</span><span>pve-node-2</span><span>Local</span></div>
-          <div class="tools"><span>Snippet</span><span>SFTP</span><span>Monitor</span><span>Containers</span><span>Share</span><span>Record</span></div>
-          <div class="panes">
+    <div class="stage">
+      <div class="glow"></div>
+      <div class="app big" role="img" aria-label="Termos window: host list, a terminal tab connected to web-1 and the SFTP panel beside it">
+        <div class="bar"><i></i><i></i><i></i><b>Termos</b></div>
+        <div class="body">
+          <div class="side">
+            <span class="grp">Production</span>
+            <div class="on h"><span><span class="dot ok"></span>&nbsp; web-1</span></div>
+            <div class="h"><span><span class="dot ok"></span>&nbsp; db-primary</span></div>
+            <div class="h"><span><span class="dot"></span>&nbsp; cache-1</span></div>
+            <span class="grp">Homelab</span>
+            <div class="h"><span><span class="dot ok"></span>&nbsp; pve-node-2</span></div>
+            <div class="h"><span><span class="dot"></span>&nbsp; nas</span></div>
+            <span class="grp">Workspace</span>
+            <div>Keychain <kbd>Ctrl 2</kbd></div>
+            <div>Snippets <kbd>Ctrl 3</kbd></div>
+            <div>Proxmox <kbd>Ctrl 5</kbd></div>
+            <div>Sync &amp; team <kbd>Ctrl 8</kbd></div>
+          </div>
+          <div class="main">
+            <div class="tabs"><span class="on">web-1</span><span>db-primary</span><span>pve-node-2</span><span>Local</span></div>
+            <div class="tools"><span>Snippet</span><span>SFTP</span><span>Monitor</span><span>Containers</span><span>Share</span><span>Record</span></div>
+            <div class="panes">
 <div class="term"><span class="d">Last login: Sat Jan  2 09:14:03 from 10.0.4.18</span>
 <span class="p">deploy@web-1</span>:~$ systemctl status nginx --no-pager
 ● nginx.service - A high performance web server
-     Loaded: loaded (/lib/systemd/system/nginx.service)
      Active: active (running) since Fri 08:02:11
    Main PID: 1184 (nginx)
-      Tasks: 5 (limit: 9407)
      Memory: 12.4M
 <span class="p">deploy@web-1</span>:~$ df -h /var
-Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda2        80G   31G   46G  41% /var
-<span class="p">deploy@web-1</span>:~$ <span class="cur"> </span></div>
-            <div class="sftp">
-              <div class="path">/etc/nginx</div>
-              <table>
-                <tr><td class="n">conf.d/</td><td class="s">dir</td></tr>
-                <tr><td class="n">sites-available/</td><td class="s">dir</td></tr>
-                <tr><td class="n">sites-enabled/</td><td class="s">dir</td></tr>
-                <tr><td class="n">mime.types</td><td class="s">5.2 KB</td></tr>
-                <tr><td class="n">nginx.conf</td><td class="s">1.4 KB</td></tr>
-                <tr><td class="n">proxy_params</td><td class="s">222 B</td></tr>
-              </table>
+<span class="p">deploy@web-1</span>:~$ sudo nginx -t &amp;&amp; sudo systemctl reload nginx
+nginx: configuration file test is successful
+<span class="p">deploy@web-1</span>:~$ <span class="cur blink"> </span></div>
+              <div class="sftp">
+                <div class="path">/etc/nginx</div>
+                <table>
+                  <tr><td class="n">conf.d/</td><td class="s">dir</td></tr>
+                  <tr><td class="n">sites-available/</td><td class="s">dir</td></tr>
+                  <tr><td class="n">sites-enabled/</td><td class="s">dir</td></tr>
+                  <tr><td class="n">mime.types</td><td class="s">5.2 KB</td></tr>
+                  <tr><td class="n">nginx.conf</td><td class="s">1.4 KB</td></tr>
+                  <tr><td class="n">proxy_params</td><td class="s">222 B</td></tr>
+                </table>
+                <div class="bar2"><span>Upload</span><span>Download</span><span>New folder</span></div>
+              </div>
             </div>
+            <div class="status"><span><span class="dot ok"></span>&nbsp; Connected</span><span class="m">ssh deploy@10.0.4.21:22</span><span class="sp"></span><span class="hide-s m">cpu 12%</span><span class="hide-s m">mem 41%</span><span class="hide-s m">load 0.31</span></div>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<section class="block" id="features"><div class="wrap">
-  <div class="head">
+<!-- protocols -->
+<section class="strip"><div class="wrap">
+  <p>One place for everything you connect to</p>
+  <ul><li>SSH</li><li>SFTP</li><li>Mosh</li><li>Telnet</li><li>Serial</li><li>Proxmox</li><li>Docker</li><li>Kubernetes</li><li>MCP</li></ul>
+  <div class="stats">
+    <div><b>3</b><span>desktop platforms</span></div>
+    <div><b>6</b><span>split panes in one tab</span></div>
+    <div><b>7</b><span>tools for AI agents</span></div>
+    <div><b>0</b><span>plaintext on your sync server</span></div>
+  </div>
+</div></section>
+
+<!-- pillars -->
+<section class="sec" id="why"><div class="wrap">
+  <div class="sec-head rv">
+    <p class="kicker">Why Termos</p>
+    <h2 class="h2">Built for people who live in a terminal</h2>
+    <p class="lede">A work tool you operate all day, not a dashboard. Dense, keyboard first and quiet until you need it.</p>
+  </div>
+  <div class="pillars rv">
+    <div class="pillar"><span class="n">01</span><h3>Connect to anything</h3><p>Jump hosts, SOCKS and HTTP proxies, port knocking, X11, Mosh, Telnet and serial ports. Import from <code>~/.ssh/config</code>, PuTTY, MobaXterm, AWS, DigitalOcean and Azure.</p><span class="spec">ProxyJump · FIDO2 · mlkem768x25519</span></div>
+    <div class="pillar"><span class="n">02</span><h3>Work in parallel</h3><p>Tabs with up to six panes, saved workspaces, a command palette and snippets you can broadcast to every pane at once.</p><span class="spec">Ctrl K · workspaces · broadcast</span></div>
+    <div class="pillar"><span class="n">03</span><h3>Log in without friction</h3><p>Termos types the TOTP code for you, including Google Authenticator exports and RADIUS style password plus code prompts.</p><span class="spec">TOTP · SHA1/256/512 · QR import</span></div>
+    <div class="pillar"><span class="n">04</span><h3>See the host, not only the shell</h3><p>Live CPU, memory and disk beside the terminal, containers from Docker, Podman and Kubernetes, and SFTP with in-place editing.</p><span class="spec">monitor · containers · SFTP</span></div>
+    <div class="pillar"><span class="n">05</span><h3>Share with your team</h3><p>End-to-end encrypted sync and team vaults through a server you host. Share a live terminal by link when you need a second pair of eyes.</p><span class="spec">E2E sync · team vaults · live share</span></div>
+    <div class="pillar"><span class="n">06</span><h3>Let agents help, safely</h3><p>A one-click local MCP server lets Claude Code or Cursor use your hosts. Every command and file write waits for your approval.</p><span class="spec">127.0.0.1 · bearer token · approval</span></div>
+  </div>
+</div></section>
+
+<!-- spotlight: broadcast -->
+<section class="sec tight"><div class="wrap">
+  <div class="spot rv">
     <div>
-      <h2>Everything in Termos</h2>
-      <p>The full feature list. Each group links to its guide in the documentation.</p>
+      <p class="kicker">Snippets and panes</p>
+      <h2 class="h2">Run it once, on every server</h2>
+      <p class="lede">Save a command as a snippet, use <code>{{variables}}</code> for the parts that change, and send it to one pane or broadcast it to all of them.</p>
+      <ul class="ticks">
+        <li>Variables with defaults, asked when the snippet runs</li>
+        <li>Broadcast to every pane in the tab</li>
+        <li>Login snippets that run right after connecting</li>
+        <li>Share snippets with your team</li>
+      </ul>
+      <a class="btn sm" href="docs/#snippets">Snippets guide</a>
     </div>
+    <div class="win" role="img" aria-label="Four terminal panes receiving the same command">
+      <div class="bar"><i></i><i></i><i></i><b>Workspace: web tier</b><span class="sp"></span><span class="tag">4 panes</span></div>
+      <div class="quad">
+        <div class="pane on"><div class="ph"><span>web-1</span><span>running</span></div><div class="tt"><span class="p">web-1</span>$ sudo systemctl restart app
+<span class="p">web-1</span>$ systemctl is-active app
+active
+<span class="p">web-1</span>$ <span class="cur blink"> </span></div></div>
+        <div class="pane"><div class="ph"><span>web-2</span><span>running</span></div><div class="tt"><span class="p">web-2</span>$ sudo systemctl restart app
+<span class="p">web-2</span>$ systemctl is-active app
+active
+<span class="p">web-2</span>$ </div></div>
+        <div class="pane"><div class="ph"><span>web-3</span><span>running</span></div><div class="tt"><span class="p">web-3</span>$ sudo systemctl restart app
+<span class="p">web-3</span>$ systemctl is-active app
+active
+<span class="p">web-3</span>$ </div></div>
+        <div class="pane"><div class="ph"><span>web-4</span><span>running</span></div><div class="tt"><span class="p">web-4</span>$ sudo systemctl restart app
+<span class="p">web-4</span>$ systemctl is-active app
+active
+<span class="p">web-4</span>$ </div></div>
+      </div>
+      <div class="foot2"><span class="sw"></span><span>Broadcast</span><span class="mono">restart {{service:app}}</span></div>
+    </div>
+  </div>
+
+  <!-- spotlight: 2fa -->
+  <div class="spot rev rv">
+    <div>
+      <p class="kicker">Two-factor login</p>
+      <h2 class="h2">Your 2FA code, typed for you</h2>
+      <p class="lede">Store the TOTP secret once. When the server asks for a verification code, Termos answers it, in the built-in engine, System OpenSSH and Mosh.</p>
+      <ul class="ticks">
+        <li>Scan the QR from a file, a pasted screenshot or drag and drop</li>
+        <li>Google Authenticator export codes are supported</li>
+        <li>Password, or password plus code, for RADIUS style logins</li>
+        <li>Never reuses a code across parallel connections</li>
+      </ul>
+      <a class="btn sm" href="docs/#totp">2FA guide</a>
+    </div>
+    <div class="win" role="img" aria-label="A terminal answering a verification code prompt next to a live code preview">
+      <div class="bar"><i></i><i></i><i></i><b>bastion</b></div>
+      <div class="totp">
+        <div class="tt"><span class="d">Connecting to bastion.example.com...</span>
+<span class="d">Host key verified (ed25519).</span>
+Verification code: <span class="sent">sent by Termos</span>
+<span class="p">ops@bastion</span>:~$ hostname
+bastion
+<span class="p">ops@bastion</span>:~$ <span class="cur blink"> </span></div>
+        <div class="card">
+          <span class="lbl">Current code</span>
+          <span class="code" id="otp">482 913</span>
+          <div class="ring"><svg width="28" height="28" viewBox="0 0 28 28"><circle class="bg" cx="14" cy="14" r="12"/><circle class="fg" id="ring" cx="14" cy="14" r="12"/></svg><span id="sec">30 s</span></div>
+          <div class="kv"><b>Algorithm</b><span>SHA1</span><b>Digits</b><span>6</span><b>Period</b><span>30 s</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- spotlight: proxmox -->
+  <div class="spot rv">
+    <div>
+      <p class="kicker">Proxmox VE</p>
+      <h2 class="h2">Your hypervisor, one tab away</h2>
+      <p class="lede">See every node, VM and container, control their power and snapshots, and open a shell or a web console without leaving the app.</p>
+      <ul class="ticks">
+        <li>Start, shutdown, reboot, suspend and force stop</li>
+        <li>Snapshots: create, roll back, delete</li>
+        <li>SSH to a node, <code>pct enter</code>, serial console or noVNC</li>
+        <li>Save any VM as an SSH host</li>
+      </ul>
+      <a class="btn sm" href="docs/#proxmox">Proxmox guide</a>
+    </div>
+    <div class="win pve" role="img" aria-label="A Proxmox table of virtual machines with status and usage">
+      <div class="bar"><i></i><i></i><i></i><b>Proxmox</b></div>
+      <div class="nodes"><span class="on">pve-node-1</span><span>pve-node-2</span><span>pve-node-3</span></div>
+      <table>
+        <tr><th>ID</th><th>Name</th><th>Status</th><th class="hide-s">CPU</th><th>Memory</th><th class="hide-s">Uptime</th></tr>
+        <tr><td class="m">100</td><td>web-1</td><td><span class="dot ok"></span> running</td><td class="hide-s"><span class="meter"><i style="width:12%"></i></span>12%</td><td><span class="meter"><i style="width:41%"></i></span>41%</td><td class="m hide-s">14d 3h</td></tr>
+        <tr><td class="m">101</td><td>db-primary</td><td><span class="dot ok"></span> running</td><td class="hide-s"><span class="meter"><i style="width:38%"></i></span>38%</td><td><span class="meter"><i style="width:72%"></i></span>72%</td><td class="m hide-s">14d 3h</td></tr>
+        <tr><td class="m">104</td><td>ci-runner</td><td><span class="dot ok"></span> running</td><td class="hide-s"><span class="meter"><i style="width:64%"></i></span>64%</td><td><span class="meter"><i style="width:58%"></i></span>58%</td><td class="m hide-s">2d 9h</td></tr>
+        <tr><td class="m">110</td><td>staging</td><td><span class="dot"></span> stopped</td><td class="hide-s">-</td><td>-</td><td class="m hide-s">-</td></tr>
+        <tr><td class="m">200</td><td>ct-pihole</td><td><span class="dot ok"></span> running</td><td class="hide-s"><span class="meter"><i style="width:2%"></i></span>2%</td><td><span class="meter"><i style="width:9%"></i></span>9%</td><td class="m hide-s">31d 1h</td></tr>
+      </table>
+      <div class="act"><span>Start</span><span>Shutdown</span><span>Reboot</span><span>Snapshot</span><span>Console</span><span>Save as host</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- mcp -->
+<section class="sec" id="agents"><div class="wrap">
+  <div class="spot rev rv" style="padding-top:0">
+    <div>
+      <p class="kicker">MCP server <span class="new" style="margin-left:6px">New</span></p>
+      <h2 class="h2">Let AI agents work on your servers, safely</h2>
+      <p class="lede">Click <b>Start</b> under <b>Settings &gt; MCP server</b>. Claude Code, Claude Desktop or Cursor can then find your saved hosts, run commands and read or write files over SFTP.</p>
+      <div class="toolgrid">
+        <div><code>list_hosts</code>saved hosts</div>
+        <div><code>run_command</code>needs approval</div>
+        <div><code>list_snippets</code>your snippets</div>
+        <div><code>run_snippet</code>needs approval</div>
+        <div><code>list_directory</code>over SFTP</div>
+        <div><code>read_file</code>over SFTP</div>
+        <div><code>write_file</code>needs approval</div>
+        <div><code>127.0.0.1</code>token required</div>
+      </div>
+      <p class="muted small">Passwords, keys and 2FA secrets are never handed to the agent. The server stops when the vault locks.</p>
+      <a class="btn sm" href="docs/#mcp">MCP guide</a>
+    </div>
+    <div class="agent">
+      <div class="win">
+        <div class="bar"><i></i><i></i><i></i><b>claude</b></div>
+        <div class="tt"><span class="u">&gt; check disk space on web-1 and clean old logs</span>
+
+<span class="tool">termos · list_hosts</span>   found web-1, web-2, db-primary
+<span class="tool">termos · run_command</span>  df -h /var
+/dev/sda2   80G  31G  46G  41% /var
+
+<span class="tool">termos · run_command</span>  sudo journalctl --vacuum-time=7d
+<span class="d">waiting for approval in Termos...</span></div>
+      </div>
+      <div class="approve" role="img" aria-label="Termos approval dialog for a command an agent wants to run">
+        <h4>Allow this command?</h4>
+        <p>Claude Code wants to run a command on <b>web-1</b>.</p>
+        <pre><code>sudo journalctl --vacuum-time=7d</code></pre>
+        <div class="row"><span class="btn">Deny</span><span class="btn primary">Allow once</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- security -->
+<section class="sec tight" id="security" style="border-top:1px solid var(--line)"><div class="wrap">
+  <div class="sec-head rv">
+    <p class="kicker">Security</p>
+    <h2 class="h2">Your keys never leave your hands</h2>
+    <p class="lede">Secrets are encrypted on your machine before anything is stored or synced. The details, in plain words.</p>
+  </div>
+  <dl class="specs rv">
+    <div><dt>Encrypted vault</dt><dd>Hosts, keys and passwords sit behind a master password. Optional unlock through the system keychain.</dd><span class="m">Argon2id + XChaCha20-Poly1305</span></div>
+    <div><dt>End-to-end sync</dt><dd>Your sync server stores only ciphertext. A stolen database reveals nothing without your account password.</dd><span class="m">server sees no plaintext</span></div>
+    <div><dt>Hardened app</dt><dd>Sandboxed renderer, strict CSP, no network access from the interface and Electron security fuses.</dd><span class="m">sandbox · CSP · fuses</span></div>
+    <div><dt>Auto-lock</dt><dd>Locks after inactivity, on sleep and when the screen locks. The MCP server stops with it.</dd><span class="m">idle · sleep · screen lock</span></div>
+    <div><dt>Verified releases</dt><dd>Every file has a SHA-256 checksum and a GitHub build attestation you can verify.</dd><span class="m">SHA256SUMS · attestations</span></div>
+    <div><dt>Open source</dt><dd>MIT licensed. Read the code, build it yourself, run your own server.</dd><span class="m">MIT</span></div>
+  </dl>
+</div></section>
+
+<!-- full feature list -->
+<section class="sec tight" id="features" style="border-top:1px solid var(--line)"><div class="wrap">
+  <div class="sec-head rv">
+    <p class="kicker">Everything in Termos</p>
+    <h2 class="h2">The full feature list</h2>
+    <p class="lede">Every feature, grouped. Each group links to its guide in the documentation.</p>
   </div>
   <div class="features">
 
@@ -295,55 +492,50 @@ Filesystem      Size  Used Avail Use% Mounted on
   </div>
 </div></section>
 
-<section class="block" id="agents"><div class="wrap">
-  <div class="split">
-    <div>
-      <div class="head"><div><h2>Let AI agents work on your servers, safely</h2></div></div>
-      <p>Click <b>Start</b> under <b>Settings &gt; MCP server</b>. Claude Code, Claude Desktop or Cursor can then find your saved hosts, run commands and snippets, and read or write files over SFTP.</p>
-      <p>The server listens on <code>127.0.0.1</code> only and requires a token. Passwords, keys and 2FA secrets are never handed to the agent. Termos asks for your approval before a command runs or a file is written, and stops the server when the vault locks.</p>
-      <a class="btn sm" href="docs/#mcp">MCP guide</a>
+<!-- download -->
+<section class="sec" id="download" style="border-top:1px solid var(--line)"><div class="wrap">
+  <div class="sec-head center rv">
+    <p class="kicker">Download</p>
+    <h2 class="h2">Get Termos <span id="rel"></span></h2>
+    <p class="lede">Links point straight to the files of the latest release.</p>
+  </div>
+  <div class="dl rv">
+    <div class="dlc" data-os="linux">
+      <h3>Linux <small>Your system</small></h3>
+      <p class="req">Debian, Ubuntu, Fedora, Arch, NixOS and more</p>
+      <ul>
+        <li><a data-asset="-amd64.deb" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.deb <span>Debian, Ubuntu, Kali, Mint</span></a><code>sudo apt install ./termos-&lt;version&gt;-amd64.deb</code></li>
+        <li><a data-asset="-x86_64.rpm" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.rpm <span>Fedora, RHEL, openSUSE</span></a><code>sudo dnf install ./termos-&lt;version&gt;-x86_64.rpm</code></li>
+        <li><a data-asset=".AppImage" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.AppImage <span>Any distribution</span></a><code>chmod +x termos-*.AppImage</code></li>
+        <li><a data-asset=".nix" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.nix <span>NixOS</span></a></li>
+      </ul>
     </div>
-    <div>
-<pre><code># Claude Code
-claude mcp add --transport http termos \
-  http://127.0.0.1:47322/mcp \
-  --header "Authorization: Bearer &lt;token&gt;"
-
-# Tools the agent gets
-list_hosts      run_command     list_snippets
-run_snippet     list_directory  read_file
-write_file</code></pre>
-      <p class="muted small">Termos shows ready-to-copy config with your token for each client.</p>
+    <div class="dlc" data-os="windows">
+      <h3>Windows <small>Your system</small></h3>
+      <p class="req">Windows 10 and 11, 64-bit</p>
+      <ul>
+        <li><a data-asset="-setup-x64.exe" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">Installer (.exe) <span>x64</span></a></li>
+      </ul>
+    </div>
+    <div class="dlc" data-os="mac">
+      <h3>macOS <small>Your system</small></h3>
+      <p class="req">macOS 12 or later</p>
+      <ul>
+        <li><a data-asset="-arm64.dmg" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.dmg <span>Apple Silicon</span></a></li>
+        <li><a data-asset="-x64.dmg" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.dmg <span>Intel</span></a></li>
+      </ul>
     </div>
   </div>
+  <p class="muted small verify">Verify: <code>sha256sum -c SHA256SUMS --ignore-missing</code> and <code>gh attestation verify &lt;file&gt; --repo adriyansyah-mf/TERMOS</code>. First launch on an unsigned build: see <a href="docs/#requirements">requirements</a>. <a href="https://github.com/adriyansyah-mf/TERMOS/releases">All releases</a></p>
 </div></section>
 
-<section class="block" id="download"><div class="wrap">
-  <div class="head">
+<!-- self-host -->
+<section class="sec tight" id="selfhost" style="border-top:1px solid var(--line)"><div class="wrap">
+  <div class="spot rv" style="padding:0">
     <div>
-      <h2>Download</h2>
-      <p>Latest release: <span id="rel">see the releases page</span>. Links point straight to the files.</p>
-    </div>
-    <a class="btn sm" href="https://github.com/adriyansyah-mf/TERMOS/releases">All releases</a>
-  </div>
-  <table class="t">
-    <tr><th>System</th><th>File</th><th>Install</th></tr>
-    <tr><td>Debian, Ubuntu, Kali, Mint</td><td><a data-asset="-amd64.deb" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.deb</a></td><td><code>sudo apt install ./termos-&lt;version&gt;-amd64.deb</code></td></tr>
-    <tr><td>Fedora, RHEL, Rocky, openSUSE</td><td><a data-asset="-x86_64.rpm" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.rpm</a></td><td><code>sudo dnf install ./termos-&lt;version&gt;-x86_64.rpm</code></td></tr>
-    <tr><td>Other Linux</td><td><a data-asset=".AppImage" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.AppImage</a></td><td><code>chmod +x</code> the file, then run it</td></tr>
-    <tr><td>NixOS</td><td><a data-asset=".nix" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.nix</a></td><td><code>nix-build termos-&lt;version&gt;.nix</code></td></tr>
-    <tr><td>Windows 10 / 11</td><td><a data-asset="-setup-x64.exe" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">Installer (.exe)</a></td><td>Run the installer</td></tr>
-    <tr><td>macOS 12+ Apple Silicon</td><td><a data-asset="-arm64.dmg" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.dmg (arm64)</a></td><td>Open the DMG, drag Termos to Applications</td></tr>
-    <tr><td>macOS 12+ Intel</td><td><a data-asset="-x64.dmg" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.dmg (x64)</a></td><td>Open the DMG, drag Termos to Applications</td></tr>
-  </table>
-  <p class="muted small" style="margin-top:14px">Verify: <code>sha256sum -c SHA256SUMS --ignore-missing</code> and <code>gh attestation verify &lt;file&gt; --repo adriyansyah-mf/TERMOS</code>. First launch on an unsigned build: see <a href="docs/#requirements">requirements</a>.</p>
-</div></section>
-
-<section class="block" id="selfhost"><div class="wrap">
-  <div class="split">
-    <div>
-      <div class="head"><div><h2>Your server, your data</h2></div></div>
-      <p>Sync and teams run on a small server you host. It stores only encrypted records, so a stolen database reveals nothing without your account password.</p>
+      <p class="kicker">Self-hosted</p>
+      <h2 class="h2">Your server, your data</h2>
+      <p class="lede">Sync and teams run on a small server you host: Node.js and PostgreSQL in Docker, with optional automatic HTTPS. It stores only encrypted records.</p>
       <a class="btn sm" href="docs/#server">Server guide</a>
     </div>
 <pre><code>git clone https://github.com/adriyansyah-mf/TERMOS.git
@@ -353,6 +545,16 @@ docker compose up -d --build
 
 # internet access with automatic HTTPS
 docker compose --profile https up -d --build</code></pre>
+  </div>
+</div></section>
+
+<!-- final -->
+<section class="final"><div class="gridbg"></div><div class="wrap in">
+  <h2 class="h2 grad">Stop juggling terminals.</h2>
+  <p class="lede" style="margin:0 auto 28px">Free, open source and ready in a minute.</p>
+  <div class="row">
+    <a class="btn primary lg" href="#download">Download Termos</a>
+    <a class="btn lg" href="docs/">Read the docs</a>
   </div>
 </div></section>
 </main>
@@ -382,6 +584,84 @@ fetch('https://api.github.com/repos/adriyansyah-mf/TERMOS/releases/latest')
     }
   })
   .catch(() => {})
+
+// Mark the visitor's own system in the download section.
+const ua = navigator.userAgent
+const os = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux|X11/.test(ua) ? 'linux' : ''
+document.querySelector('.dlc[data-os="' + os + '"]')?.classList.add('here')
+
+// Reveal sections as they scroll into view.
+const rv = document.querySelectorAll('.rv')
+if (document.documentElement.classList.contains('anim') && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+  }, { rootMargin: '0px 0px -8% 0px' })
+  rv.forEach((el) => io.observe(el))
+} else rv.forEach((el) => el.classList.add('in'))
+
+// Looping mini demo above each feature group: types a few lines, pauses, repeats. Decorative.
+const DEMOS = [
+  ['$ ssh -J bastion deploy@db-1', 'Connected via bastion (ProxyJump)', '$ mosh deploy@web-1'],
+  ['Verification code:', '  sent by Termos', 'Welcome to bastion'],
+  ['[web-1] [db-1] [cache-1]', '  split: grid, 3 panes', '  workspace saved'],
+  ['cpu  12%  mem  41%', 'disk  46G free  load 0.31', 'docker: 6 running'],
+  ['prod/', '  web-1  (inherits user, key)', '  db-1   (inherits user, key)'],
+  ['import ~/.ssh/config', '  12 hosts found', '  imported 12 hosts'],
+  ['$ ssh-keygen -t ed25519', 'Generated key "laptop"', 'Copy install command'],
+  ['sftp> put release.tar.gz', 'release.tar.gz  100%  18 MB', 'sftp> chmod 644 nginx.conf'],
+  ['-L 5432:db-1:5432', 'listening on 127.0.0.1:5432', 'rule starts with web-1'],
+  ['restart {{service:app}}', 'service? app', '-> 4 panes, broadcast'],
+  ['VM 100 web-1   running', 'snapshot "before-upgrade"', 'console: noVNC'],
+  ['agent: run df -h /var', 'Allow this command?  [Allow]', '/dev/sda2  41% /var'],
+  ['vault locked', 'Argon2id + XChaCha20', 'auto-lock in 5 min'],
+  ['sync: 3 devices', 'team vault: ops (5 members)', 'share link: live, read-only'],
+  ['$ ./setup.sh', '$ docker compose up -d', 'server ready (ciphertext only)'],
+  ['theme: Tokyo Night', 'language: English', 'Ctrl K  command palette'],
+  ['termos-0.7.1-amd64.deb', 'SHA256SUMS  ok', 'attestation verified'],
+]
+if (document.documentElement.classList.contains('anim')) {
+  document.querySelectorAll('#features .feat').forEach((f, i) => {
+    const lines = DEMOS[i]
+    if (!lines) return
+    const box = document.createElement('div')
+    box.className = 'mini'
+    box.setAttribute('aria-hidden', 'true')
+    f.insertBefore(box, f.querySelector('ul'))
+    let on = false
+    new IntersectionObserver((es) => { on = es[0].isIntersecting }).observe(box)
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    const run = async () => {
+      for (;;) {
+        let out = ''
+        for (const l of lines) {
+          for (let k = 1; k <= l.length; k++) {
+            while (!on) await new Promise((r) => setTimeout(r, 400))
+            box.innerHTML = out + esc(l.slice(0, k)) + '<span class="c"></span>'
+            await new Promise((r) => setTimeout(r, 38))
+          }
+          out += esc(l) + '\n'
+          await new Promise((r) => setTimeout(r, 420))
+        }
+        await new Promise((r) => setTimeout(r, 2200))
+      }
+    }
+    setTimeout(run, i * 150)
+  })
+}
+
+// Demo only: a counting-down 2FA card. The digits are made up, not a real secret.
+if (document.documentElement.classList.contains('anim')) {
+  const otp = document.getElementById('otp'), ring = document.getElementById('ring'), sec = document.getElementById('sec')
+  const tick = () => {
+    const t = Math.floor(Date.now() / 1000), left = 30 - (t % 30), step = Math.floor(t / 30)
+    const n = ((step * 2654435761) >>> 0) % 1000000
+    const s = String(n).padStart(6, '0')
+    otp.textContent = s.slice(0, 3) + ' ' + s.slice(3)
+    sec.textContent = left + ' s'
+    ring.style.strokeDashoffset = String(75.4 * (1 - left / 30))
+  }
+  tick(); setInterval(tick, 1000)
+}
 </script>
 </body>
 </html>
