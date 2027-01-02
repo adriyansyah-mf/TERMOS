@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import * as pty from 'node-pty'
 import { SerialPort } from 'serialport'
 import type { Client, ClientChannel } from 'ssh2'
+import { fillSnippet } from '../../shared/snippetVars'
 import type { Host, OpenSessionRequest, ProxmoxServer, Snippet } from '../../shared/types'
 import { OTP_PROMPT } from '../../shared/totp'
 import {
@@ -68,7 +69,8 @@ function encoder(charset?: string): (s: string) => Buffer {
 
 function startupScript(snippetId?: string): string | undefined {
   const s = vault.find<Snippet>('snippets', snippetId)
-  return s?.script
+  // No one is there to answer prompts at login: variables take their defaults.
+  return s && fillSnippet(s.script)
 }
 
 function touchHost(host: Host): void {

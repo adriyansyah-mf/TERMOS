@@ -3,7 +3,7 @@ import type { PaneLayout } from '../../../shared/types'
 import { api } from '../api'
 import { fmt, useT } from '../i18n'
 import { IMPORT_LABELS, runImport, type ImportKind } from '../importHosts'
-import { promptOne } from '../lib'
+import { promptOne, resolveSnippet } from '../lib'
 import { MAX_PANES, terminals, useStore, type View } from '../store'
 
 const S = {
@@ -176,9 +176,12 @@ export function CommandPalette({
           title: sn.label,
           detail: sn.script.split('\n')[0],
           run: close(() => {
-            const h = terminals.get(pane.sessionId)
-            h?.paste(sn.script.replace(/\r?\n/g, '\r') + '\r')
-            h?.focus()
+            void resolveSnippet(sn.label, sn.script).then((script) => {
+              if (script === null) return
+              const h = terminals.get(pane.sessionId)
+              h?.paste(script.replace(/\r?\n/g, '\r') + '\r')
+              h?.focus()
+            })
           })
         })
 

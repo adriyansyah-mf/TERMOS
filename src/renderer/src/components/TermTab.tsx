@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { PaneLayout } from '../../../shared/types'
 import { fmt, useT } from '../i18n'
-import { promptOne } from '../lib'
+import { promptOne, resolveSnippet } from '../lib'
 import { MAX_PANES, terminals, useStore, type Tab } from '../store'
 import { HostPicker } from './HostPicker'
 import { ShareDialog } from './ShareDialog'
@@ -101,11 +101,13 @@ export function TermTab({ tab, visible }: { tab: Tab; visible: boolean }): React
   const { cols, rows } = gridFor(n, layout)
   const handle = (): ReturnType<typeof terminals.get> => terminals.get(focusedPane.sessionId)
 
-  const runSnippet = (script: string): void => {
+  const runSnippet = async (label: string, raw: string): Promise<void> => {
+    setShowSnippets(false)
+    const script = await resolveSnippet(label, raw)
+    if (script === null) return
     const text = script.replace(/\r?\n/g, '\r') + '\r'
     const targets = broadcast ? tab.panes : [focusedPane]
     for (const p of targets) if (p) terminals.get(p.sessionId)?.paste(text)
-    setShowSnippets(false)
     handle()?.focus()
   }
 
@@ -203,7 +205,7 @@ export function TermTab({ tab, visible }: { tab: Tab; visible: boolean }): React
                   key={s.id}
                   className="menu-item"
                   autoFocus={i === 0}
-                  onClick={() => runSnippet(s.script)}
+                  onClick={() => void runSnippet(s.label, s.script)}
                 >
                   <div className="cell-title ellipsis">{s.label}</div>
                   <div className="muted small mono ellipsis">{s.script.split('\n')[0]}</div>

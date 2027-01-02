@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { create } from 'zustand'
+import { fillSnippet, snippetVars } from '../../shared/snippetVars'
 import { fmt } from './i18n'
 import { useStore } from './store'
 
@@ -83,6 +84,17 @@ export function promptDialog(
   okLabel?: string
 ): Promise<Record<string, string> | null> {
   return new Promise((resolve) => push({ kind: 'prompt', title, fields, okLabel, resolve }))
+}
+
+/** Ask for the `{{variables}}` of a snippet; null when cancelled. No variables: no dialog. */
+export async function resolveSnippet(title: string, script: string): Promise<string | null> {
+  const vars = snippetVars(script)
+  if (!vars.length) return script
+  const r = await promptDialog(
+    title,
+    vars.map((v) => ({ key: v.name, label: v.name, value: v.default ?? '' }))
+  )
+  return r ? fillSnippet(script, r) : null
 }
 
 export async function promptOne(title: string, label: string, value = ''): Promise<string | null> {

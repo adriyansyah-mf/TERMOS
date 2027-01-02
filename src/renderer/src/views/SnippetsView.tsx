@@ -18,7 +18,8 @@ const S = {
     namePh: 'Cek disk',
     teamHint: 'Snippet di tim bisa dijalankan semua anggota.',
     command: 'Perintah',
-    commandHint: 'Tiap baris dikirim sebagai perintah terpisah.',
+    commandHint:
+      'Tiap baris dikirim sebagai perintah terpisah. Pakai {{nama}} atau {{nama:bawaan}} untuk nilai yang ditanyakan saat dijalankan.',
     intro:
       'Perintah yang sering dipakai. Jalankan lewat tombol Snippet di tab terminal, atau pasang sebagai snippet saat login di pengaturan host.',
     empty:
@@ -36,7 +37,8 @@ const S = {
     namePh: 'Check disk',
     teamHint: 'Team snippets can be run by every team member.',
     command: 'Command',
-    commandHint: 'Each line is sent as a separate command.',
+    commandHint:
+      'Each line is sent as a separate command. Use {{name}} or {{name:default}} for values asked when it runs.',
     intro:
       'Frequently used commands. Run them with the Snippet button in a terminal tab, or install as a login snippet in the host settings.',
     empty:
