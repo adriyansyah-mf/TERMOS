@@ -423,7 +423,11 @@ function connectHop(
     // an uncaught exception in the main process. Callers add their own reporting on top.
     client.on('error', () => {})
     client.once('ready', () => resolve(client))
-    client.once('error', (err) => reject(err))
+    client.on('error', (err: Error & { level?: string }) => {
+      // ssh2 reports an unreachable agent (no Pageant running) and then moves on to the next
+      // auth method; that is not a failed connection, so only real errors reject.
+      if (err.level !== 'agent') reject(err)
+    })
     client.connect(cfg)
   })
 }
