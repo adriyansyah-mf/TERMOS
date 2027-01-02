@@ -5,6 +5,8 @@ Releases before 0.6.0 are described on the [GitHub releases page](https://github
 
 ## [Unreleased]
 
+## [0.8.1] - 2027-01-02
+
 ### Fixed
 
 - **2FA no longer replaces the password.** With a TOTP secret set and no saved password, the default mode sent the authenticator code at the `Password:` prompt, so you could not log in with your password. The password prompt now always gets your password (saved, or asked for), and the code only answers a `Verification code:` prompt. Hosts whose password *is* the code should pick **The password** in **Send the 2FA code as**.
