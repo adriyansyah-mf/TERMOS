@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Termos mark: a shell prompt (chevron) followed by a T whose stem is a block cursor.
+       Graphite base and one amber accent, as in DESIGN.md. Source for every app icon. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a2a"/>
+      <stop offset="1" stop-color="#171717"/>
+    </linearGradient>
+    <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="0" y1="166" x2="0" y2="346">
+      <stop offset="0" stop-color="#f4b451"/>
+      <stop offset="1" stop-color="#e0962a"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bg)"/>
+  <rect x="24.5" y="24.5" width="463" height="463" rx="107.5" fill="none" stroke="#ffffff" stroke-opacity="0.09"/>
+  <!-- prompt -->
+  <path d="M122 178 L206 256 L122 334" fill="none" stroke="#e9e6e1" stroke-width="42"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- T: crossbar + cursor stem -->
+  <rect x="246" y="166" width="160" height="42" rx="10" fill="url(#amber)"/>
+  <rect x="302" y="166" width="48" height="180" rx="10" fill="url(#amber)"/>
+</svg>
