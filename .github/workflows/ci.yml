@@ -52,5 +52,6 @@ jobs:
         run: |
           npm run test:crypto
           npm run test:iac
+          npm run test:hcl
           npm run test:docker
           npm run test:hardening

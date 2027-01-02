@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   IAC_TEMPLATES,
   isIacFile,
@@ -7,6 +7,7 @@ import {
   type IacTemplateId,
   type IacTool
 } from '../../../shared/iac'
+import { tokenizeHcl } from '../../../shared/hcl'
 import type { ProxmoxServer, PveResource } from '../../../shared/types'
 import { api, bridge, errMsg } from '../api'
 import { fmt, useT } from '../i18n'
@@ -114,7 +115,9 @@ export function IacPanel({ server }: { server: ProxmoxServer }): React.JSX.Eleme
   const [hasPlan, setHasPlan] = useState(false)
   const [res, setRes] = useState<PveResource[]>([])
   const gutter = useRef<HTMLPreElement>(null)
+  const hl = useRef<HTMLPreElement>(null)
   const outRef = useRef<HTMLPreElement>(null)
+  const tokens = useMemo(() => tokenizeHcl(text), [text])
   const curRef = useRef(cur)
   curRef.current = cur
 
@@ -373,18 +376,33 @@ export function IacPanel({ server }: { server: ProxmoxServer }): React.JSX.Eleme
         <pre className="iac-gutter mono" ref={gutter} aria-hidden>
           {lines}
         </pre>
-        <textarea
-          className="iac-text mono"
-          spellCheck={false}
-          wrap="off"
-          aria-label={cur}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={onKey}
-          onScroll={(e) => {
-            if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop
-          }}
-        />
+        <div className="iac-code">
+          <pre className="iac-hl iac-pre mono" ref={hl} aria-hidden>
+            {tokens.map((tk, i) => (
+              <span key={i} className={`hl-${tk.k}`}>
+                {tk.s}
+              </span>
+            ))}
+            {'\n'}
+          </pre>
+          <textarea
+            className="iac-text iac-pre mono"
+            spellCheck={false}
+            wrap="off"
+            aria-label={cur}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={onKey}
+            onScroll={(e) => {
+              const { scrollTop, scrollLeft } = e.currentTarget
+              if (gutter.current) gutter.current.scrollTop = scrollTop
+              if (hl.current) {
+                hl.current.scrollTop = scrollTop
+                hl.current.scrollLeft = scrollLeft
+              }
+            }}
+          />
+        </div>
       </div>
 
       <div className="row" style={{ margin: '12px 0 6px' }}>

@@ -13,6 +13,9 @@ const S = {
   }
 }
 
+/** Open modals in mount order; the last one is on top and owns Escape. */
+const openModals: symbol[] = []
+
 export function Modal(props: {
   title: ReactNode
   children: ReactNode
@@ -23,13 +26,25 @@ export function Modal(props: {
   onClose?: () => void
 }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null)
+  const close = useRef(props.onClose)
+  close.current = props.onClose
+  // Capture phase: the terminal (xterm) stops Escape from bubbling while it has focus, so a
+  // bubbling listener never saw it. Only the top-most modal closes.
   useEffect(() => {
+    const me = Symbol('modal')
+    openModals.push(me)
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') props.onClose?.()
+      if (e.key !== 'Escape' || openModals[openModals.length - 1] !== me || !close.current) return
+      e.preventDefault()
+      e.stopPropagation()
+      close.current()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [props])
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      openModals.splice(openModals.indexOf(me), 1)
+    }
+  }, [])
   // Move keyboard focus into the dialog unless a field already claimed it.
   useEffect(() => {
     if (!box.current?.contains(document.activeElement))

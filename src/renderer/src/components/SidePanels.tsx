@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ContainerInfo, ContainerList, HostStats } from '../../../shared/types'
 import { api, errMsg } from '../api'
 import { fmt, useT } from '../i18n'
-import { formatBytes } from '../lib'
+import { confirmDialog, formatBytes } from '../lib'
 import { useStore, type Pane } from '../store'
 
 const S = {
@@ -27,6 +27,11 @@ const S = {
     empty: 'Tidak ada container yang berjalan.',
     open: 'Buka shell',
     openHint: 'Buka shell di panel baru',
+    stop: 'Stop',
+    restart: 'Restart',
+    stopTitle: 'Hentikan container',
+    stopConfirm: 'Hentikan "%s"?',
+    done: '%s: %s',
     loading: 'Memuat…',
     containersUnsupported: 'Daftar container butuh sesi SSH bawaan atau terminal lokal Linux/macOS.'
   },
@@ -51,6 +56,11 @@ const S = {
     empty: 'No running containers.',
     open: 'Open shell',
     openHint: 'Open a shell in a new pane',
+    stop: 'Stop',
+    restart: 'Restart',
+    stopTitle: 'Stop container',
+    stopConfirm: 'Stop "%s"?',
+    done: '%s: %s',
     loading: 'Loading…',
     containersUnsupported:
       'The container list needs a built-in SSH session or a Linux/macOS local terminal.'
@@ -217,6 +227,8 @@ export function ContainersPanel({
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [q, setQ] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+  const toast = useStore((s) => s.toast)
   const connected = pane.status === 'connected'
   const canOpen = pane.target.kind === 'host' || pane.target.kind === 'adhoc'
 
@@ -247,6 +259,25 @@ export function ContainersPanel({
         c.runtime.includes(needle)
     )
   }, [list, q])
+
+  const act = async (c: ContainerInfo, action: 'stop' | 'restart'): Promise<void> => {
+    if (c.runtime === 'kubectl' || !SAFE_NAME.test(c.id)) return
+    if (
+      action === 'stop' &&
+      !(await confirmDialog(t.stopTitle, fmt(t.stopConfirm, c.name), { okLabel: t.stop }))
+    )
+      return
+    setBusy(c.id)
+    try {
+      await api.dockerAction(pane.sessionId, c.runtime, action, c.id)
+      toast(fmt(t.done, c.name, action))
+      await load()
+    } catch (err) {
+      toast(errMsg(err), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
 
   const open = (c: ContainerInfo): void => {
     const command = containerShell(c)
@@ -307,14 +338,34 @@ export function ContainersPanel({
                     </div>
                     <div className="dim small ellipsis">{c.status}</div>
                   </div>
-                  <button
-                    className="btn sm"
-                    title={t.openHint}
-                    disabled={!canOpen || !containerShell(c)}
-                    onClick={() => open(c)}
-                  >
-                    {t.open}
-                  </button>
+                  <div className="ctr-actions">
+                    <button
+                      className="btn sm"
+                      title={t.openHint}
+                      disabled={!canOpen || !containerShell(c)}
+                      onClick={() => open(c)}
+                    >
+                      {t.open}
+                    </button>
+                    {c.runtime !== 'kubectl' && (
+                      <>
+                        <button
+                          className="btn sm"
+                          disabled={busy === c.id}
+                          onClick={() => void act(c, 'restart')}
+                        >
+                          {t.restart}
+                        </button>
+                        <button
+                          className="btn sm ghost danger"
+                          disabled={busy === c.id}
+                          onClick={() => void act(c, 'stop')}
+                        >
+                          {t.stop}
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

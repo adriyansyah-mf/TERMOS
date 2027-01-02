@@ -819,7 +819,7 @@ button {
   height: 340px;
 }
 .iac-gutter,
-.iac-text {
+.iac-pre {
   margin: 0;
   padding: 8px 0;
   font-size: 12.5px;
@@ -837,17 +837,64 @@ button {
   border-right: 1px solid var(--line);
   user-select: none;
 }
-.iac-text {
+.iac-code {
+  position: relative;
   flex: 1;
   min-width: 0;
+}
+.iac-pre {
+  position: absolute;
+  inset: 0;
   padding-left: 10px;
   border: 0;
+  white-space: pre;
+  word-break: normal;
+  letter-spacing: normal;
+}
+/* the colored copy sits behind a transparent textarea; both scroll together */
+.iac-hl {
+  overflow: hidden;
+  padding-right: 18px;
+  padding-bottom: 18px;
+  color: var(--text);
+  pointer-events: none;
+}
+.iac-text {
   outline: 0;
   resize: none;
   overflow: auto;
-  white-space: pre;
-  color: var(--text);
+  color: transparent;
+  caret-color: var(--text);
   background: transparent;
+}
+.iac-hl .hl-comment {
+  color: var(--text-3);
+  font-style: italic;
+}
+.iac-hl .hl-string {
+  color: var(--ok);
+}
+.iac-hl .hl-interp {
+  color: var(--accent);
+}
+.iac-hl .hl-number,
+.iac-hl .hl-const {
+  color: var(--accent);
+}
+.iac-hl .hl-block,
+.iac-hl .hl-kw {
+  color: var(--accent);
+  font-weight: 600;
+}
+.iac-hl .hl-attr {
+  color: var(--text);
+}
+.iac-hl .hl-fn {
+  color: var(--text-2);
+  font-weight: 600;
+}
+.iac-hl .hl-ref {
+  color: var(--text-2);
 }
 .iac-out {
   margin: 0;
@@ -1135,10 +1182,17 @@ kbd {
 }
 .ctr-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
+}
+.ctr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
 }
 /* ── hardening ───────────────────────────────────────── */
 

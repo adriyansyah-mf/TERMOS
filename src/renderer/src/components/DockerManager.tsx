@@ -34,6 +34,7 @@ const S = {
     start: 'Start',
     stop: 'Stop',
     restart: 'Restart',
+    close: 'Tutup',
     pause: 'Pause',
     unpause: 'Lanjutkan',
     kill: 'Kill',
@@ -96,6 +97,7 @@ const S = {
     start: 'Start',
     stop: 'Stop',
     restart: 'Restart',
+    close: 'Close',
     pause: 'Pause',
     unpause: 'Resume',
     kill: 'Kill',
@@ -353,7 +355,16 @@ export function DockerManager({
     )
 
   return (
-    <Modal xl title={title} onClose={onClose}>
+    <Modal
+      xl
+      title={title}
+      onClose={onClose}
+      footer={
+        <button className="btn" onClick={onClose}>
+          {t.close}
+        </button>
+      }
+    >
       <div className="row" style={{ marginBottom: 12, flexWrap: 'wrap' }}>
         <div className="row" role="tablist" style={{ gap: 6 }}>
           {(['containers', 'images'] as const).map((k) => (
