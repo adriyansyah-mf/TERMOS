@@ -3,6 +3,14 @@
 All notable changes to Termos are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 Releases before 0.6.0 are described on the [GitHub releases page](https://github.com/adriyansyah-mf/TERMOS/releases).
 
+## [0.7.1] - 2027-01-02
+
+### Security
+
+- Updated `ws` to 8.23.4 (several denial-of-service advisories) and `semver` to 7.8.6.
+
+0.7.0 was tagged but never published: its build stopped at the dependency audit. 0.7.1 is the first release with the 0.7.0 features below.
+
 ## [0.7.0] - 2027-01-02
 
 ### Added
@@ -45,6 +53,7 @@ Releases before 0.6.0 are described on the [GitHub releases page](https://github
 - Empty port-knocking rows (port 0) left in the host form are now skipped instead of being knocked.
 - A keyboard-interactive round with no prompts no longer opens an empty dialog.
 
+[0.7.1]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.5.1...v0.6.0
