@@ -3,6 +3,18 @@
 All notable changes to Termos are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 Releases before 0.6.0 are described on the [GitHub releases page](https://github.com/adriyansyah-mf/TERMOS/releases).
 
+## [0.7.0] - 2027-01-02
+
+### Added
+
+- **MCP server for AI agents.** **Settings > MCP server** starts a local Model Context Protocol server (`127.0.0.1`, bearer token) so Claude Code, Claude Desktop, Cursor and other MCP clients can use your saved SSH hosts. Tools: `list_hosts`, `run_command`, `list_snippets`, `run_snippet`, `list_directory`, `read_file`, `write_file`. Commands and file writes ask for approval first; credentials are never returned. Ready-to-copy client config, recent activity log, optional auto-start when the vault unlocks. The server stops when the vault locks.
+- **Snippet variables.** Write `{{name}}` or `{{name:default}}` in a snippet; Termos asks for the values when it runs. Login snippets use the defaults.
+- **Project website** with the full feature list and documentation.
+
+### Fixed
+
+- On Windows without Pageant running, password and key logins no longer fail with "Failed to retrieve identities from agent".
+
 ## [0.6.1] - 2026-12-29
 
 ### Added
@@ -33,5 +45,6 @@ Releases before 0.6.0 are described on the [GitHub releases page](https://github
 - Empty port-knocking rows (port 0) left in the host form are now skipped instead of being knocked.
 - A keyboard-interactive round with no prompts no longer opens an empty dialog.
 
+[0.7.0]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/adriyansyah-mf/TERMOS/compare/v0.5.1...v0.6.0

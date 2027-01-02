@@ -4,6 +4,8 @@ A desktop SSH client for sysadmins. Keep hosts, keys and passwords in one encryp
 
 Termos runs on Linux, Windows and macOS. The optional sync server runs in Docker.
 
+Website and documentation: <https://adriyansyah-mf.github.io/TERMOS/>.
+
 - [Features](#features)
 - [Installation](#installation)
 - [Getting started](#getting-started)
@@ -89,6 +91,7 @@ Termos runs on Linux, Windows and macOS. The optional sync server runs in Docker
 ### Snippets and history
 
 - Save frequently used commands; run them in the active pane or broadcast to every pane at once
+- Variables: `{{name}}` or `{{name:default}}` in a snippet are asked when it runs
 - Per-host command history (lines typed at a password prompt are not recorded)
 
 ### Proxmox VE
@@ -100,6 +103,13 @@ Termos runs on Linux, Windows and macOS. The optional sync server runs in Docker
 - Per-node task log
 - SSH to a node (custom SSH port supported), `pct enter` into a container, VM serial console (`qm terminal`), noVNC web console
 - Save a VM or container as an SSH host
+
+### AI agents (MCP)
+
+- One-click local MCP server in **Settings > MCP server** for Claude Code, Claude Desktop, Cursor and other MCP clients
+- Tools: list hosts, run commands, list and run snippets, list folders, read and write files over SFTP
+- Listens on `127.0.0.1` only with a bearer token; credentials are never handed to the agent; commands and file writes ask for approval
+- Setup and client config: [MCP guide](https://adriyansyah-mf.github.io/TERMOS/docs/#mcp)
 
 ### Local security
 

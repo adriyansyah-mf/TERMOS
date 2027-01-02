@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation · Termos</title>
+<meta name="description" content="Termos documentation: installation, getting started, every feature guide, MCP server for AI agents, self-hosted sync server, shortcuts, security and troubleshooting.">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><nav>
+  <a class="brand" href="../"><img src="../icon.png" alt="">Termos</a>
+  <span class="sp"></span>
+  <a class="l opt" href="../#features">Features</a>
+  <a class="l opt" href="../#download">Download</a>
+  <a class="l" href="./" aria-current="page">Docs</a>
+  <a class="l" href="https://github.com/adriyansyah-mf/TERMOS">GitHub</a>
+</nav></div></header>
+
+<div class="wrap docs">
+<aside class="toc" aria-label="Contents">
+  <p>Start</p>
+  <a href="#install">Installation</a>
+  <a href="#requirements">Requirements</a>
+  <a href="#start">Getting started</a>
+  <p>Connecting</p>
+  <a href="#groups">Groups and inheritance</a>
+  <a href="#keys">SSH keys</a>
+  <a href="#totp">Two-factor login</a>
+  <a href="#jump">Jump hosts and proxies</a>
+  <a href="#import">Importing hosts</a>
+  <p>Working</p>
+  <a href="#workspaces">Tabs, panes, workspaces</a>
+  <a href="#palette">Command palette</a>
+  <a href="#snippets">Snippets</a>
+  <a href="#sftp">SFTP</a>
+  <a href="#forwarding">Port forwarding</a>
+  <a href="#monitor">Monitor and containers</a>
+  <a href="#recording">Session recording</a>
+  <a href="#guard">Production guard</a>
+  <a href="#proxmox">Proxmox VE</a>
+  <a href="#mcp">AI agents (MCP)</a>
+  <p>Sync</p>
+  <a href="#sync">Syncing devices</a>
+  <a href="#teams">Teams</a>
+  <a href="#sharing">Live session sharing</a>
+  <a href="#server">Self-hosted server</a>
+  <p>Reference</p>
+  <a href="#shortcuts">Keyboard shortcuts</a>
+  <a href="#settings">Settings</a>
+  <a href="#data">Data and backup</a>
+  <a href="#security">Security</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+  <a href="#building">Building from source</a>
+</aside>
+
+<article class="doc">
+<h1>Termos documentation</h1>
+<p class="muted">Termos is a desktop SSH client for sysadmins: an encrypted vault for hosts, keys and passwords; SSH, Telnet, serial and local terminals; SFTP, port forwarding and Proxmox; optional sync and teams through a server you run yourself.</p>
+
+<h2 id="install">Installation</h2>
+<p>Download the file for your system from the <a href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">latest release</a>.</p>
+<table class="t">
+  <tr><th>System</th><th>File</th><th>How to install</th></tr>
+  <tr><td>Debian, Ubuntu, Kali, Mint</td><td><code>termos-&lt;version&gt;-amd64.deb</code></td><td><code>sudo apt install ./termos-&lt;version&gt;-amd64.deb</code></td></tr>
+  <tr><td>Fedora, RHEL, Rocky, openSUSE</td><td><code>termos-&lt;version&gt;-x86_64.rpm</code></td><td><code>sudo dnf install ./termos-&lt;version&gt;-x86_64.rpm</code> (openSUSE: <code>sudo zypper install ...</code>)</td></tr>
+  <tr><td>Other Linux</td><td><code>termos-&lt;version&gt;-x86_64.AppImage</code></td><td><code>chmod +x</code> the file, then run it</td></tr>
+  <tr><td>NixOS</td><td><code>termos-&lt;version&gt;.nix</code></td><td><code>nix-build termos-&lt;version&gt;.nix</code>, then <code>./result/bin/termos</code></td></tr>
+  <tr><td>Windows 10/11 (64-bit)</td><td><code>termos-&lt;version&gt;-setup-x64.exe</code></td><td>Run the installer</td></tr>
+  <tr><td>macOS 12+ (Apple Silicon)</td><td><code>termos-&lt;version&gt;-arm64.dmg</code></td><td>Open the DMG and drag Termos to Applications</td></tr>
+  <tr><td>macOS 12+ (Intel)</td><td><code>termos-&lt;version&gt;-x64.dmg</code></td><td>Open the DMG and drag Termos to Applications</td></tr>
+</table>
+<h3>Verifying downloads</h3>
+<p>Every release includes <code>SHA256SUMS</code> and a GitHub Actions build attestation, which proves the file was built by this repository's workflow from the recorded commit.</p>
+<pre><code>sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify termos-&lt;version&gt;-amd64.deb --repo adriyansyah-mf/TERMOS</code></pre>
+
+<h2 id="requirements">Requirements</h2>
+<ul>
+  <li><b>Linux:</b> a modern glibc (Ubuntu 22.04+, Debian 12+, Fedora 38+ or equivalent). The <code>.deb</code> and <code>.rpm</code> packages install <code>libsecret</code>, <code>nss</code> and <code>libXtst</code> automatically.</li>
+  <li><b>Optional:</b> <code>mosh</code> for Mosh connections, the OpenSSH client (<code>ssh</code>) for the OpenSSH engine, gnome-keyring or KWallet to unlock the vault without a password.</li>
+  <li><b>Windows:</b> Windows 10 1809 or newer (ConPTY).</li>
+  <li><b>macOS:</b> macOS 12 or newer. The DMG is not signed: right-click the app and choose Open the first time, or run <code>xattr -d com.apple.quarantine /Applications/Termos.app</code>.</li>
+  <li><b>NixOS:</b> the <code>.nix</code> file builds from the release <code>.deb</code> and needs unprivileged user namespaces (the NixOS default). If they are disabled, run <code>termos --no-sandbox</code>.</li>
+</ul>
+
+<h2 id="start">Getting started</h2>
+<ol>
+  <li><b>Create a vault.</b> On first launch Termos asks for a master password (at least 8 characters). Everything is encrypted with it. It cannot be recovered: if you forget it, the vault cannot be opened.</li>
+  <li><b>Add a host.</b> Open <b>Hosts</b> and click <b>New host</b>: a name, address and username, then a password or key. Or click <b>Import ~/.ssh/config</b>.</li>
+  <li><b>Connect.</b> Double-click the host row, press Enter, or click <b>Connect</b>. On the first connection Termos shows the host key fingerprint; compare it, then choose <b>Trust</b>.</li>
+  <li><b>Try quick connect.</b> Press <kbd>Ctrl K</kbd>, type <code>root@192.168.1.10</code> and press Enter.</li>
+</ol>
+
+<h2 id="groups">Groups and setting inheritance</h2>
+<p>Create a group with <b>New group</b> and fill in the settings shared by every host inside, for example username <code>deploy</code> and key <code>office-key</code>. A host in the group with an empty field uses the group's value; the host form shows "Inherited from group ..." under such fields. Groups can be nested.</p>
+<p><b>Identities</b> (in Keychain) bundle a username with a password or key, so many hosts can use the same login and you change it in one place.</p>
+
+<h2 id="keys">SSH keys</h2>
+<ol>
+  <li>Open <b>Keychain</b> and click <b>New SSH key</b>. Pick Ed25519 (recommended), ECDSA P-256 or RSA 4096, give it a name and an optional passphrase.</li>
+  <li>Click <b>Public key</b>, then <b>Copy install command</b>. Run that command once on the server while logged in with a password.</li>
+  <li>In the host form, choose the key in the <b>SSH key</b> field.</li>
+</ol>
+<p>Existing keys can be imported from a file or pasted text, including passphrase-protected keys. For SSH certificates or YubiKey / FIDO2 keys, paste the key and its <code>*-cert.pub</code>, then choose <b>SSH engine: System OpenSSH</b> in the host form.</p>
+
+<h2 id="totp">Two-factor login (TOTP)</h2>
+<p>For servers that ask for a <code>Verification code:</code> after the password (for example <code>pam_google_authenticator</code>), Termos can type the code itself.</p>
+<ol>
+  <li>In the host or group form, find <b>2FA / Google Authenticator (TOTP)</b>.</li>
+  <li>Click <b>Scan QR from image…</b> and pick a screenshot of the enrollment QR code, paste a screenshot with <kbd>Ctrl V</kbd>, or drop it on the field. A base32 secret or an <code>otpauth://totp/...</code> link can be typed too. Google Authenticator export codes (<code>otpauth-migration://</code>) work; pick the account if the export holds several.</li>
+  <li>Check that the code shown under the field matches your authenticator app.</li>
+  <li>Choose <b>Send the 2FA code as</b>:
+    <ul>
+      <li><b>Automatic</b> (default): the code answers a <code>Verification code:</code> prompt. If no password is saved, the <code>Password:</code> prompt gets the code too.</li>
+      <li><b>The password</b>: the server's password is the authenticator code, even if a password is saved.</li>
+      <li><b>Password + code</b>: the saved password followed by the code as one password (common with RADIUS).</li>
+    </ul>
+  </li>
+  <li>Save.</li>
+</ol>
+<p>The code is sent by the built-in engine, the System OpenSSH engine and Mosh. If the server rejects it, Termos stops and asks you to type it. A second connection in the same 30 seconds (terminal plus SFTP) sends the next period's code, because servers refuse a reused code. Keep the computer clock synced. The secret is stored in the encrypted vault.</p>
+
+<h2 id="jump">Jump hosts and proxies</h2>
+<p>In the host form, under <b>Jump host</b>, add the intermediate hosts in order. Termos connects to the first, then forwards the connection to the next, the same as <code>ssh -J</code>.</p>
+<p>Proxies are created in <b>Keychain &gt; Proxy</b> and selected in the host form: SOCKS4, SOCKS5, HTTP CONNECT or <b>Command</b>. The command type accepts <code>%h</code> (host), <code>%p</code> (port) and <code>%r</code> (user), for example <code>nc -X 5 -x proxy:1080 %h %p</code>.</p>
+<p><b>Port knocking</b> is set per host in the connection settings (TCP or UDP steps). Knocks run before the SSH connection, on the first hop.</p>
+<p>Other connection types: Telnet (with window size and terminal type negotiation), Serial (<code>/dev/ttyUSB*</code>, <code>COM*</code>, 1200 to 230400 baud), Mosh (needs <code>mosh</code> installed), and local terminals (<kbd>Ctrl Shift T</kbd>). SSH options include agent forwarding, X11 forwarding, environment variables and keepalive. Post-quantum key exchange (<code>mlkem768x25519-sha256</code>) can be switched in Settings.</p>
+
+<h2 id="import">Importing hosts</h2>
+<p>Use <b>Import</b> in the Hosts view to bring in hosts from <code>~/.ssh/config</code> (Host, HostName, User, Port, IdentityFile, ProxyJump, ForwardAgent), PuTTY, MobaXterm, SecureCRT or a CSV file.</p>
+<p>Cloud hosts come from the vendor CLIs, which must already be installed and signed in:</p>
+<ul>
+  <li><b>AWS EC2</b> uses <code>aws ec2 describe-instances</code> (running instances; public IP, or private IP if none)</li>
+  <li><b>DigitalOcean</b> uses <code>doctl compute droplet list</code> (active droplets; tags are kept)</li>
+  <li><b>Azure VMs</b> uses <code>az vm list --show-details</code> (running VMs)</li>
+</ul>
+
+<h2 id="workspaces">Tabs, split panes and workspaces</h2>
+<p>Split a tab into up to 6 panes and pick a grid, columns or rows layout; drag panes to reorder them. Save the arrangement as a workspace and reopen it from the command palette.</p>
+<p>In the terminal: <kbd>Ctrl Shift C</kbd> / <kbd>Ctrl Shift V</kbd> copy and paste, right-click copies a selection or pastes otherwise, the toolbar has search and clear screen, and a dropped connection reconnects with one click. Charset, terminal theme and session logging to file are set per host. Files can be dropped onto a pane to upload them, and trzsz transfers are supported.</p>
+
+<h2 id="palette">Command palette</h2>
+<p>Press <kbd>Ctrl K</kbd> (or <kbd>Ctrl Shift P</kbd>, <kbd>Cmd</kbd> on macOS) and start typing. It searches hosts, workspaces, snippets and app actions. Typing <code>user@host:port</code> connects directly. <kbd>Shift Enter</kbd> opens a host in a new pane.</p>
+
+<h2 id="snippets">Snippets</h2>
+<p>Open <b>Snippets</b> (<kbd>Ctrl 3</kbd>) and create a command; multi-line is fine, each line is sent as a separate command. Run it with the <b>Snippet</b> button in a terminal tab or from the command palette. With several panes, tick <b>Broadcast snippet</b> to send it to all of them. A snippet can also be set as the <b>login snippet</b> of a host or group, and moved into a team vault.</p>
+<h3>Variables</h3>
+<p>Write <code>{{name}}</code> or <code>{{name:default}}</code> in a snippet. When it runs, Termos asks for each variable once, with the default filled in:</p>
+<pre><code>sudo systemctl restart {{service:nginx}}
+journalctl -u {{service}} -n {{lines:50}} --no-pager</code></pre>
+<p>A default written on any occurrence applies to every occurrence of that name. Login snippets run without asking and use the defaults (or an empty value).</p>
+<p>Command history is kept per host in <b>History</b> (<kbd>Ctrl 7</kbd>); lines typed at a password prompt are never recorded. Recording can be turned off in Settings.</p>
+
+<h2 id="sftp">SFTP</h2>
+<p>While connected to a saved SSH host, click <b>SFTP</b> in the terminal toolbar. Click to select (<kbd>Ctrl</kbd>-click for several), double-click or press Enter to open a folder or file. Drag files from your file manager onto the panel to upload. Folders can be uploaded and downloaded, with progress.</p>
+<p>Tick <b>Two panes</b> to list a local folder beside the remote one, then move files with <b>→ Upload</b> and <b>← Download</b>. You can create folders, rename, delete and change permissions. Text files up to 2 MB open in an editor; save with <kbd>Ctrl S</kbd>.</p>
+
+<h2 id="forwarding">Port forwarding</h2>
+<p>Open <b>Port forwarding</b> and click <b>New rule</b>:</p>
+<table class="t">
+  <tr><th>Type</th><th>Example</th><th>Meaning</th></tr>
+  <tr><td>Local</td><td>bind <code>127.0.0.1:5432</code>, target <code>127.0.0.1:5432</code></td><td>A database on the server is reachable from your laptop at <code>localhost:5432</code></td></tr>
+  <tr><td>Remote</td><td>server bind <code>0.0.0.0:8080</code>, target <code>127.0.0.1:3000</code></td><td>An app on your laptop (port 3000) is reachable from the server on port 8080</td></tr>
+  <tr><td>Dynamic</td><td>bind <code>127.0.0.1:1080</code></td><td>A SOCKS5 proxy on your laptop; traffic exits through the server</td></tr>
+</table>
+<p>Tick a rule under <b>Automatic port forwarding</b> in the host form to start it every time that host connects.</p>
+
+<h2 id="monitor">Host monitor and containers</h2>
+<p>While connected to an SSH host, open the side panels from the terminal toolbar. <b>Monitor</b> shows live CPU, memory, swap, disk, load and network. <b>Containers</b> lists Docker, Podman and Kubernetes containers and opens a shell in the one you pick; if none of <code>docker</code>, <code>podman</code> or <code>kubectl</code> works on the host, the panel says so. Termos also detects the distro and shows it as a badge on the host.</p>
+
+<h2 id="recording">Session recording</h2>
+<p>Turn on recording for a session to save it as an asciinema <code>.cast</code> file. Recordings can be replayed in the built-in player.</p>
+
+<h2 id="guard">Production guard</h2>
+<p>Mark a host as production and Termos asks for confirmation before sending commands that match dangerous patterns.</p>
+
+<h2 id="proxmox">Proxmox VE</h2>
+<ol>
+  <li>In Proxmox: <b>Datacenter &gt; Permissions &gt; API Tokens &gt; Add</b>. Pick a user (for example <code>root@pam</code>) and name the token (for example <code>termos</code>). If <b>Privilege Separation</b> is ticked, give the token its own role under <b>Permissions &gt; Add &gt; API Token Permission</b> (path <code>/</code>, role <code>PVEVMAdmin</code> to control VMs, or <code>PVEAuditor</code> for read-only).</li>
+  <li>In Termos: open <b>Proxmox</b>, then <b>New server</b>. Enter the URL (<code>https://proxmox-ip:8006</code>), the token ID (<code>root@pam!termos</code>) and the secret. Username and password login also works.</li>
+  <li>Click <b>Test connection</b>. For a self-signed certificate Termos shows its SHA-256 fingerprint; compare it with <b>Datacenter &gt; node &gt; System &gt; Certificates</b>, then <b>Trust &amp; retest</b>.</li>
+  <li>For the <b>SSH</b> button on a node, set <b>SSH host for node</b> to a saved host, or leave it empty (Termos connects as <code>root</code> to the node IP).</li>
+</ol>
+<p>You can start, shut down, reboot, suspend, resume and force stop guests; create, roll back and delete snapshots; read the per-node task log; open the noVNC console; and save a VM or container as an SSH host. <code>pct enter</code> (containers) and <b>Serial</b> (VMs with a serial console enabled) run over SSH to the node. <b>SSH</b> on a VM uses the IP reported by the QEMU guest agent or the container interface.</p>
+
+<h2 id="mcp">AI agents (MCP server)</h2>
+<p>Termos can run a local <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server so AI agents such as Claude Code, Claude Desktop or Cursor can use your saved SSH hosts.</p>
+<h3>Turn it on</h3>
+<ol>
+  <li>Open <b>Settings</b> (<kbd>Ctrl 9</kbd>) and find <b>MCP server (AI agents)</b>.</li>
+  <li>Click <b>Start</b>. The first start creates an access token. The default address is <code>http://127.0.0.1:47322/mcp</code>; the port can be changed while the server is stopped.</li>
+  <li>Pick your client under <b>Set up in</b>, click <b>Copy</b>, and paste the config into the client.</li>
+</ol>
+<p>Tick <b>Start automatically whenever the vault is unlocked</b> to skip step 2 next time.</p>
+<h3>Client configuration</h3>
+<p><b>Claude Code</b></p>
+<pre><code>claude mcp add --transport http termos http://127.0.0.1:47322/mcp \
+  --header "Authorization: Bearer &lt;token&gt;"</code></pre>
+<p><b>Cursor</b> or a project <code>.mcp.json</code></p>
+<pre><code>{
+  "mcpServers": {
+    "termos": {
+      "type": "http",
+      "url": "http://127.0.0.1:47322/mcp",
+      "headers": { "Authorization": "Bearer &lt;token&gt;" }
+    }
+  }
+}</code></pre>
+<p><b>Claude Desktop</b> starts local programs only, so it connects through <code>mcp-remote</code> (needs Node.js):</p>
+<pre><code>{
+  "mcpServers": {
+    "termos": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://127.0.0.1:47322/mcp",
+               "--header", "Authorization:${TERMOS_AUTH}"],
+      "env": { "TERMOS_AUTH": "Bearer &lt;token&gt;" }
+    }
+  }
+}</code></pre>
+<h3>Tools</h3>
+<table class="t">
+  <tr><th>Tool</th><th>What it does</th><th>Approval</th></tr>
+  <tr><td><code>list_hosts</code></td><td>SSH hosts with id, label, address, port, user, group, tags and OS. Optional text filter.</td><td>No</td></tr>
+  <tr><td><code>run_command</code></td><td>Runs a command without a TTY and returns the exit code, stdout and stderr. Timeout 60 s by default, up to 600 s.</td><td>Yes</td></tr>
+  <tr><td><code>list_snippets</code></td><td>Saved snippets with their script and <code>{{variables}}</code>.</td><td>No</td></tr>
+  <tr><td><code>run_snippet</code></td><td>Runs a saved snippet on a host, with values for its variables.</td><td>Yes</td></tr>
+  <tr><td><code>list_directory</code></td><td>Lists a folder over SFTP (type, size, modified time, name).</td><td>No</td></tr>
+  <tr><td><code>read_file</code></td><td>Reads a text file over SFTP (256 KB by default, up to 1 MB).</td><td>No</td></tr>
+  <tr><td><code>write_file</code></td><td>Writes a text file over SFTP, replacing it if it exists.</td><td>Yes</td></tr>
+</table>
+<h3>Safety</h3>
+<ul>
+  <li>The server listens on <code>127.0.0.1</code> only and every request needs the bearer token. Requests from web pages (with an <code>Origin</code> header) and unknown <code>Host</code> headers are refused.</li>
+  <li>Passwords, keys and 2FA secrets are never returned to the agent. Termos logs in for it.</li>
+  <li>Before a command runs or a file is written, Termos shows a dialog with the host and the exact command. You can allow once, deny, or allow until the server stops. The approval setting can be turned off, with a warning.</li>
+  <li>Unknown host keys still show the normal trust dialog.</li>
+  <li>The server stops when the vault locks or the app quits. <b>New token</b> invalidates every configured client.</li>
+  <li><b>Recent activity</b> lists each call: time, tool, host and result.</li>
+</ul>
+<p class="note">Connections to a host are reused for 5 minutes of inactivity, so a TOTP host does not spend a code on every call. Command output keeps the last 100 KB of each stream.</p>
+
+<h2 id="sync">Syncing across devices</h2>
+<ol>
+  <li>Run the server (see <a href="#server">Self-hosted server</a>).</li>
+  <li>Open <b>Sync &amp; team</b> (<kbd>Ctrl 8</kbd>): enter the server address, <b>Check server</b>, then <b>Register new account</b>. The account password is separate from the vault master password and must be at least 10 characters.</li>
+  <li>On another device, create a vault, then <b>Sign in</b> with the same account.</li>
+</ol>
+<p>Synced: hosts, groups, keys, identities, proxies, snippets, forwarding rules, known hosts and Proxmox servers. Command history and display settings stay on each device. You can list signed-in devices, revoke one, and change the account password.</p>
+
+<h2 id="teams">Teams</h2>
+<ol>
+  <li><b>Sync &amp; team</b> &gt; <b>New team</b>.</li>
+  <li>Open <b>Members</b> &gt; <b>Add member</b> and type your teammate's username. Termos shows the fingerprint of their account key; ask them to read out <b>Your account fingerprint</b> from their own Termos over a call or chat. Add them only if the two match.</li>
+  <li>Move items into the team with the <b>Stored in</b> field in the host, group, identity or snippet form, or in the key details.</li>
+</ol>
+<p>Keys and identities used by team hosts must be in the same team so other members can connect.</p>
+
+<h2 id="sharing">Live session sharing</h2>
+<ol>
+  <li>In a terminal tab, click <b>Share</b>. Tick <b>Allow viewers to type</b> if needed, then <b>Start sharing</b>.</li>
+  <li>Send the link to your teammate (they need an account on the same server).</li>
+  <li>They open <b>Hosts</b> &gt; <b>Join shared session</b> and paste the link.</li>
+</ol>
+<p>You can revoke typing, remove a viewer or stop sharing at any time from the same dialog.</p>
+
+<h2 id="server">Self-hosted sync server</h2>
+<p>The server lives in <a href="https://github.com/adriyansyah-mf/TERMOS/tree/termos-native/server"><code>server/</code></a>: Node.js and PostgreSQL 17, run with Docker Compose.</p>
+<pre><code>git clone https://github.com/adriyansyah-mf/TERMOS.git
+cd TERMOS/server
+./setup.sh                      # database password (Docker secret) and .env
+docker compose up -d --build    # API on 127.0.0.1:8080</code></pre>
+<p>For internet access with automatic HTTPS, set <code>TERMOS_DOMAIN</code> in <code>.env</code> and run:</p>
+<pre><code>docker compose --profile https up -d --build</code></pre>
+<p>The first account to register becomes the admin. Other people register with one-time invites the admin creates under <b>Sync &amp; team &gt; Server admin</b>. Configuration, backup and updates are described in <a href="https://github.com/adriyansyah-mf/TERMOS/blob/termos-native/server/README.md">server/README.md</a>.</p>
+
+<h2 id="shortcuts">Keyboard shortcuts</h2>
+<table class="t">
+  <tr><th>Shortcut</th><th>Action</th></tr>
+  <tr><td><kbd>Ctrl 1</kbd> to <kbd>Ctrl 9</kbd></td><td>Hosts, Keychain, Snippets, Port forwarding, Proxmox, Known hosts, History, Sync &amp; team, Settings</td></tr>
+  <tr><td><kbd>Ctrl K</kbd> / <kbd>Ctrl Shift P</kbd></td><td>Command palette and quick connect (<kbd>Cmd</kbd> on macOS)</td></tr>
+  <tr><td><kbd>Ctrl Shift T</kbd></td><td>New local terminal</td></tr>
+  <tr><td><kbd>Ctrl Shift W</kbd></td><td>Close the active tab</td></tr>
+  <tr><td><kbd>Ctrl Tab</kbd> / <kbd>Ctrl Shift Tab</kbd></td><td>Next / previous tab</td></tr>
+  <tr><td><kbd>Ctrl Shift C</kbd> / <kbd>Ctrl Shift V</kbd></td><td>Copy / paste in the terminal</td></tr>
+  <tr><td>Right-click in terminal</td><td>Copy the selection, or paste if nothing is selected</td></tr>
+  <tr><td>Middle-click on a tab</td><td>Close the tab</td></tr>
+  <tr><td><kbd>Enter</kbd> on a host row</td><td>Connect</td></tr>
+  <tr><td><kbd>Ctrl S</kbd> in the SFTP editor</td><td>Save the file</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Close a dialog</td></tr>
+</table>
+
+<h2 id="settings">Settings</h2>
+<table class="t">
+  <tr><th>Setting</th><th>Effect</th></tr>
+  <tr><td>Language</td><td>English or Bahasa Indonesia; also applies on the lock screen</td></tr>
+  <tr><td>Theme</td><td>Termos Graphite, Termos Ember, Tokyo Night, Catppuccin Mocha, Nord, Dracula, Solarized Dark, One Light. Applies to the whole app; the terminal palette can be overridden per host</td></tr>
+  <tr><td>Font, font size, cursor blink, scrollback</td><td>Terminal appearance</td></tr>
+  <tr><td>Auto-lock</td><td>Lock the vault after inactivity (default 15 minutes)</td></tr>
+  <tr><td>Lock on sleep</td><td>Lock when the computer sleeps or the screen locks</td></tr>
+  <tr><td>Quick unlock</td><td>Unlock with the system keychain instead of typing the master password</td></tr>
+  <tr><td>Post-quantum key exchange</td><td>Offer <code>mlkem768x25519-sha256</code> with the built-in engine</td></tr>
+  <tr><td>Record history</td><td>Keep per-host command history</td></tr>
+  <tr><td>MCP server</td><td>See <a href="#mcp">AI agents</a></td></tr>
+</table>
+
+<h2 id="data">Data location and backup</h2>
+<table class="t">
+  <tr><th>System</th><th>Folder</th></tr>
+  <tr><td>Linux</td><td><code>~/.config/Termos/data/</code></td></tr>
+  <tr><td>Windows</td><td><code>%APPDATA%\Termos\data\</code></td></tr>
+  <tr><td>macOS</td><td><code>~/Library/Application Support/Termos/data/</code></td></tr>
+</table>
+<ul>
+  <li><code>vault.json</code>: the whole vault, encrypted with the master password. This is the only file you need to back up.</li>
+  <li><code>quick-unlock.bin</code>: the vault key wrapped by the system keychain (only if that feature is on).</li>
+  <li><code>logs/</code>: session logs (only for hosts that enable them).</li>
+</ul>
+<p>The interface language is stored in <code>prefs.json</code>, one folder above <code>data/</code>. <code>vault.json</code> cannot be opened without the master password, so it is safe to keep in the cloud; just do not lose the password.</p>
+
+<h2 id="security">Security</h2>
+<ul>
+  <li><b>Local vault:</b> Argon2id (64 MiB, 3 passes) + XChaCha20-Poly1305.</li>
+  <li><b>Sync:</b> the encryption key is derived from the account password on the device and never sent. The server stores only ciphertext bound to the record's ID and time, so it cannot be silently altered.</li>
+  <li><b>Teams:</b> the team key is sealed to each member's X25519 key, with fingerprint verification.</li>
+  <li><b>Session sharing:</b> the key exists only in the link; frames are bound to direction and sequence number, so the relay cannot replay or reflect them.</li>
+  <li><b>App:</b> Electron sandbox, strict CSP, no network access from the UI, security fuses, auto-lock.</li>
+  <li><b>Server:</b> PostgreSQL on an internal network, read-only non-root containers, rate limiting, quotas, HTTPS.</li>
+</ul>
+<p>The threat model, cryptography and limits are in <a href="https://github.com/adriyansyah-mf/TERMOS/blob/termos-native/SECURITY.md">SECURITY.md</a>.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3>The AppImage will not start on Ubuntu 22.04+</h3>
+<p>AppImage needs FUSE 2: <code>sudo apt install libfuse2</code> (Ubuntu 24.04: <code>libfuse2t64</code>). Or use the <code>.deb</code>.</p>
+<h3>The AppImage exits with a sandbox message</h3>
+<p>Some distros restrict user namespaces (for example AppArmor on Ubuntu 24.04). Use the <code>.deb</code> / <code>.rpm</code>, or run <code>./termos-*.AppImage --no-sandbox</code>.</p>
+<h3>Windows SmartScreen warns about the installer</h3>
+<p>The installer is not code-signed. Choose <b>More info &gt; Run anyway</b> after verifying <code>SHA256SUMS</code>.</p>
+<h3>macOS says the app cannot be opened</h3>
+<p>The DMG is not signed. Right-click the app and choose Open, or run <code>xattr -d com.apple.quarantine /Applications/Termos.app</code>.</p>
+<h3>"System keychain unavailable"</h3>
+<p>Quick unlock needs a running gnome-keyring or KWallet. Without one Termos refuses on purpose, because Electron's fallback storage is not safe. The master password still works.</p>
+<h3>"Host key CHANGED"</h3>
+<p>The server's fingerprint differs from the stored one. If the server was reinstalled, delete its entry in <b>Known hosts</b> and connect again. Otherwise, do not continue.</p>
+<h3>Proxmox: "Self-signed certificate not trusted yet"</h3>
+<p>Normal for a fresh Proxmox. Compare the fingerprint with Proxmox's Certificates page before trusting it.</p>
+<h3>Sync: "Servers on the internet must use https://"</h3>
+<p>Termos accepts <code>http://</code> only for localhost and local-network addresses. Deploy the server with the <code>https</code> profile.</p>
+<h3>Sync login or vault unlock takes 2 to 3 seconds</h3>
+<p>By design: Argon2id with 64 MiB slows down password guessing.</p>
+<h3>MCP: the client cannot connect</h3>
+<p>Check that the server shows <b>Running</b> in Settings and that the client uses the current token (after <b>New token</b>, reconfigure every client). If the port is taken, stop the server, pick another port and copy the config again.</p>
+
+<h2 id="building">Building from source</h2>
+<p>Requirements: Node.js 24, Git, Python 3 and a C/C++ compiler (<code>build-essential</code> on Debian/Ubuntu, Visual Studio Build Tools on Windows). For <code>.rpm</code> packages: <code>rpmbuild</code>.</p>
+<pre><code>git clone https://github.com/adriyansyah-mf/TERMOS.git
+cd TERMOS
+npm ci          # installs dependencies and compiles native modules for Electron
+npm run dev     # development mode</code></pre>
+<table class="t">
+  <tr><th>Command</th><th>Purpose</th></tr>
+  <tr><td><code>npm run typecheck</code></td><td>TypeScript checks</td></tr>
+  <tr><td><code>npm run lint</code></td><td>ESLint</td></tr>
+  <tr><td><code>npm run test:crypto</code></td><td>Cryptography unit tests</td></tr>
+  <tr><td><code>npm run build:linux</code></td><td>AppImage, deb and rpm into <code>dist/</code></td></tr>
+  <tr><td><code>npm run build:win</code></td><td>Windows installer into <code>dist/</code></td></tr>
+  <tr><td><code>npm run build:mac</code></td><td>macOS DMG into <code>dist/</code> (on macOS)</td></tr>
+  <tr><td><code>cd server &amp;&amp; npm test</code></td><td>Server tests (temporary PostgreSQL in Docker)</td></tr>
+</table>
+<p>Releases are built by GitHub Actions when a <code>v*.*.*</code> tag is pushed. Not available yet: Android and iOS apps, command autocomplete.</p>
+</article>
+</div>
+
+<footer class="foot"><div class="wrap">
+  <span>Termos, MIT licensed.</span>
+  <span>
+    <a href="../">Home</a> ·
+    <a href="https://github.com/adriyansyah-mf/TERMOS">Source</a> ·
+    <a href="https://github.com/adriyansyah-mf/TERMOS/blob/termos-native/CHANGELOG.md">Changelog</a> ·
+    <a href="https://github.com/adriyansyah-mf/TERMOS/issues">Issues</a>
+  </span>
+</div></footer>
+
+<script>
+// Highlight the section currently on screen in the contents list.
+const links = new Map([...document.querySelectorAll('.toc a')].map((a) => [a.hash.slice(1), a]))
+const spy = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue
+    for (const a of links.values()) a.classList.remove('on')
+    links.get(e.target.id)?.classList.add('on')
+  }
+}, { rootMargin: '-70px 0px -75% 0px' })
+for (const id of links.keys()) {
+  const el = document.getElementById(id)
+  if (el) spy.observe(el)
+}
+</script>
+</body>
+</html>

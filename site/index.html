@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termos: the SSH client for sysadmins</title>
+<meta name="description" content="Desktop SSH, SFTP, Telnet and serial client with an encrypted vault, Proxmox control, self-hosted end-to-end encrypted sync and a local MCP server for AI agents. Linux, Windows and macOS. MIT licensed.">
+<meta property="og:title" content="Termos: the SSH client for sysadmins">
+<meta property="og:description" content="Hosts, keys and passwords in one encrypted vault. SSH, SFTP, port forwarding, Proxmox and team sync through your own server.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap"><nav>
+  <a class="brand" href="./"><img src="icon.png" alt="">Termos</a>
+  <span class="sp"></span>
+  <a class="l opt" href="#features">Features</a>
+  <a class="l opt" href="#agents">AI agents</a>
+  <a class="l opt" href="#download">Download</a>
+  <a class="l" href="docs/">Docs</a>
+  <a class="l" href="https://github.com/adriyansyah-mf/TERMOS">GitHub</a>
+</nav></div></header>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>The SSH client for sysadmins</h1>
+      <p class="lead">Hosts, keys and passwords in one encrypted vault. SSH, Telnet and serial terminals, SFTP, port forwarding and Proxmox in a single desktop app. Sync across devices and share with your team through a server you run yourself.</p>
+      <div class="row">
+        <a class="btn primary" href="#download">Download <span id="hero-ver"></span></a>
+        <a class="btn" href="docs/">Read the docs</a>
+        <a class="btn" href="https://github.com/adriyansyah-mf/TERMOS">Source on GitHub</a>
+      </div>
+      <div class="facts">
+        <span>Linux, Windows, macOS</span>
+        <span>End-to-end encrypted sync</span>
+        <span>Self-hosted server</span>
+        <span>MIT licensed</span>
+      </div>
+    </div>
+
+    <div class="app" role="img" aria-label="Termos window: sidebar, a terminal tab connected to web-1 and the SFTP panel beside it">
+      <div class="bar"><i></i><i></i><i></i><b>Termos</b></div>
+      <div class="body">
+        <div class="side">
+          <div class="on">Hosts <kbd>Ctrl 1</kbd></div>
+          <div>Keychain <kbd>Ctrl 2</kbd></div>
+          <div>Snippets <kbd>Ctrl 3</kbd></div>
+          <div>Port forwarding <kbd>Ctrl 4</kbd></div>
+          <div>Proxmox <kbd>Ctrl 5</kbd></div>
+          <div>Known hosts <kbd>Ctrl 6</kbd></div>
+          <div>History <kbd>Ctrl 7</kbd></div>
+          <div>Sync &amp; team <kbd>Ctrl 8</kbd></div>
+          <div>Settings <kbd>Ctrl 9</kbd></div>
+        </div>
+        <div class="main">
+          <div class="tabs"><span class="on">web-1</span><span>db-primary</span><span>pve-node-2</span><span>Local</span></div>
+          <div class="tools"><span>Snippet</span><span>SFTP</span><span>Monitor</span><span>Containers</span><span>Share</span><span>Record</span></div>
+          <div class="panes">
+<div class="term"><span class="d">Last login: Sat Jan  2 09:14:03 from 10.0.4.18</span>
+<span class="p">deploy@web-1</span>:~$ systemctl status nginx --no-pager
+● nginx.service - A high performance web server
+     Loaded: loaded (/lib/systemd/system/nginx.service)
+     Active: active (running) since Fri 08:02:11
+   Main PID: 1184 (nginx)
+      Tasks: 5 (limit: 9407)
+     Memory: 12.4M
+<span class="p">deploy@web-1</span>:~$ df -h /var
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        80G   31G   46G  41% /var
+<span class="p">deploy@web-1</span>:~$ <span class="cur"> </span></div>
+            <div class="sftp">
+              <div class="path">/etc/nginx</div>
+              <table>
+                <tr><td class="n">conf.d/</td><td class="s">dir</td></tr>
+                <tr><td class="n">sites-available/</td><td class="s">dir</td></tr>
+                <tr><td class="n">sites-enabled/</td><td class="s">dir</td></tr>
+                <tr><td class="n">mime.types</td><td class="s">5.2 KB</td></tr>
+                <tr><td class="n">nginx.conf</td><td class="s">1.4 KB</td></tr>
+                <tr><td class="n">proxy_params</td><td class="s">222 B</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="block" id="features"><div class="wrap">
+  <div class="head">
+    <div>
+      <h2>Everything in Termos</h2>
+      <p>The full feature list. Each group links to its guide in the documentation.</p>
+    </div>
+  </div>
+  <div class="features">
+
+    <div class="feat">
+      <h3>Connections <a href="docs/#jump">Guide</a></h3>
+      <ul>
+        <li><b>SSH</b> with the built-in engine: password, key, SSH agent, agent forwarding, keyboard-interactive, environment variables, keepalive</li>
+        <li><b>System OpenSSH engine</b> for SSH certificates and FIDO2 / YubiKey keys</li>
+        <li><b>Post-quantum key exchange</b> <code>mlkem768x25519-sha256</code></li>
+        <li><b>Jump hosts</b>: chain several hosts, like <code>ProxyJump</code></li>
+        <li><b>Proxies</b>: SOCKS4, SOCKS5, HTTP CONNECT or a command (<code>ProxyCommand</code>)</li>
+        <li><b>X11 forwarding</b></li>
+        <li><b>Port knocking</b> before connecting (TCP or UDP steps)</li>
+        <li><b>Mosh</b> through the system <code>mosh</code> binary</li>
+        <li><b>Telnet</b> with window size and terminal type negotiation</li>
+        <li><b>Serial</b>: <code>/dev/ttyUSB*</code> and <code>COM*</code>, 1200 to 230400 baud</li>
+        <li><b>Local terminal</b>: your shell, PowerShell or cmd</li>
+        <li><b>Quick connect</b>: type <code>user@host:port</code> without saving a host</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Two-factor login <a href="docs/#totp">Guide</a></h3>
+      <ul>
+        <li><b>TOTP codes sent automatically</b> when the server asks for a verification code</li>
+        <li>Works with the built-in engine, System OpenSSH and Mosh</li>
+        <li><b>Scan the QR</b> from an image file, a pasted screenshot or drag and drop</li>
+        <li>Google Authenticator export QR codes (<code>otpauth-migration://</code>)</li>
+        <li>Send the code as the answer, as the password, or as password + code (RADIUS)</li>
+        <li>SHA1, SHA256, SHA512, 6 to 8 digits, custom periods</li>
+        <li>Live code preview with countdown; no code reuse across parallel connections</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Terminal <a href="docs/#workspaces">Guide</a></h3>
+      <ul>
+        <li><b>Tabs and up to 6 split panes</b> per tab: grid, columns or rows; drag to reorder</li>
+        <li><b>Workspaces</b>: save tabs and panes, reopen them later</li>
+        <li><b>Command palette</b> (<kbd>Ctrl K</kbd>) for hosts, workspaces, snippets and actions</li>
+        <li>On-screen search, clear screen, configurable scrollback, font and cursor</li>
+        <li>One-click reconnect when a connection drops</li>
+        <li>Copy and paste with <kbd>Ctrl Shift C</kbd> / <kbd>V</kbd> or right-click</li>
+        <li>Per-host charset (UTF-8, Latin-1 and others) and terminal theme</li>
+        <li>Optional per-host session log to file</li>
+        <li><b>Session recording</b> to asciinema <code>.cast</code> with a built-in player</li>
+        <li><b>trzsz</b> and drag-and-drop upload straight into a pane</li>
+        <li><b>Production guard</b>: confirm dangerous commands on production hosts</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Side panels <a href="docs/#monitor">Guide</a></h3>
+      <ul>
+        <li><b>Host monitor</b>: live CPU, memory, swap, disk, load and network</li>
+        <li><b>Containers</b>: Docker, Podman and Kubernetes; open a shell in one click</li>
+        <li><b>SFTP</b> next to the terminal</li>
+        <li>Distro detection with a badge on each host</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Hosts and groups <a href="docs/#groups">Guide</a></h3>
+      <ul>
+        <li><b>Nested groups</b> whose settings (user, port, key, proxy, jump host, theme, 2FA) are inherited by hosts</li>
+        <li>Tags, search, sort by name, address or last used</li>
+        <li><b>Identities</b>: one username plus password or key shared by many hosts</li>
+        <li><b>Login snippets</b> that run automatically after connecting</li>
+        <li>Automatic port forwarding rules per host</li>
+        <li>Known hosts list with host key verification and change warnings</li>
+        <li>Per-host command history (password prompts are never recorded)</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Import <a href="docs/#import">Guide</a></h3>
+      <ul>
+        <li><code>~/.ssh/config</code>: Host, HostName, User, Port, IdentityFile, ProxyJump, ForwardAgent</li>
+        <li>PuTTY, MobaXterm, SecureCRT and CSV</li>
+        <li><b>Cloud</b>: AWS EC2, DigitalOcean and Azure VMs through their CLIs</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Keychain <a href="docs/#keys">Guide</a></h3>
+      <ul>
+        <li>Generate <b>Ed25519</b>, ECDSA P-256 or RSA 4096 keys</li>
+        <li>Import from a file or pasted text, including passphrase-protected keys</li>
+        <li>SSH certificates (<code>*-cert.pub</code>)</li>
+        <li>Copy the public key, or the command that installs it into <code>authorized_keys</code></li>
+        <li>Proxy list shared by hosts</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>SFTP <a href="docs/#sftp">Guide</a></h3>
+      <ul>
+        <li>Browse, upload and download files and folders, with progress</li>
+        <li>Drag and drop from the desktop</li>
+        <li><b>Two-pane mode</b>: local folder beside the remote one</li>
+        <li>Create folders, rename, delete, <code>chmod</code></li>
+        <li><b>Edit text files in place</b> (up to 2 MB, <kbd>Ctrl S</kbd> to save)</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Port forwarding <a href="docs/#forwarding">Guide</a></h3>
+      <ul>
+        <li>Local (<code>-L</code>), Remote (<code>-R</code>) and Dynamic SOCKS5 (<code>-D</code>)</li>
+        <li>Start and stop manually, or automatically when a host connects</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Snippets <a href="docs/#snippets">Guide</a></h3>
+      <ul>
+        <li>Save frequently used commands, multi-line included, grouped in packages</li>
+        <li><b>Variables</b> <code>{{name}}</code> and <code>{{name:default}}</code>, asked when the snippet runs <span class="new">New</span></li>
+        <li>Run in the active pane or <b>broadcast to every pane</b></li>
+        <li>Run from the toolbar or the command palette</li>
+        <li>Share snippets with a team</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Proxmox VE <a href="docs/#proxmox">Guide</a></h3>
+      <ul>
+        <li>API token or username / password login; self-signed certificates pinned on first trust</li>
+        <li>Nodes, VMs and containers with CPU, RAM, disk, uptime and tags</li>
+        <li>Start, shutdown, reboot, suspend, resume, force stop</li>
+        <li>Snapshots: create, roll back, delete</li>
+        <li>Per-node task log</li>
+        <li>SSH to a node, <code>pct enter</code>, VM serial console, <b>noVNC</b> web console</li>
+        <li>Save a VM or container as an SSH host</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>AI agents (MCP) <a href="docs/#mcp">Guide</a></h3>
+      <ul>
+        <li><b>One-click local MCP server</b> in Settings <span class="new">New</span></li>
+        <li>Works with Claude Code, Claude Desktop, Cursor and other MCP clients</li>
+        <li>Tools: list hosts, run commands, list and run snippets, list folders, read and write files</li>
+        <li>Approval dialog before commands and file writes</li>
+        <li>Credentials never leave Termos; <code>127.0.0.1</code> only, bearer token</li>
+        <li>Recent activity log; optional auto-start when the vault unlocks</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Local security <a href="docs/#security">Guide</a></h3>
+      <ul>
+        <li><b>Encrypted vault</b>: Argon2id + XChaCha20-Poly1305 behind a master password</li>
+        <li>Optional unlock through the system keychain (gnome-keyring, KWallet, Windows)</li>
+        <li>Auto-lock after inactivity, on sleep and on screen lock</li>
+        <li>Electron sandbox, strict CSP, no network access from the UI, security fuses</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Sync and teams <a href="docs/#sync">Guide</a></h3>
+      <ul>
+        <li><b>End-to-end encrypted sync</b>: the server only stores ciphertext</li>
+        <li><b>Team vaults</b> for hosts, keys, identities, groups and snippets</li>
+        <li>Fingerprint verification when adding members</li>
+        <li><b>Live terminal sharing</b> by link; viewers may be allowed to type</li>
+        <li>Device list, revoke a device, change the account password</li>
+        <li>Server admin panel with one-time invites</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Self-hosted server <a href="docs/#server">Guide</a></h3>
+      <ul>
+        <li>Node.js + PostgreSQL 17 with Docker Compose</li>
+        <li>Optional automatic HTTPS for internet access</li>
+        <li>Read-only non-root containers, rate limiting, quotas</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Interface <a href="docs/#shortcuts">Shortcuts</a></h3>
+      <ul>
+        <li>App-wide themes: Termos Graphite, Termos Ember, Tokyo Night, Catppuccin Mocha, Nord, Dracula, Solarized Dark, One Light</li>
+        <li>English and Bahasa Indonesia</li>
+        <li>Keyboard shortcuts for every menu</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Releases <a href="docs/#install">Guide</a></h3>
+      <ul>
+        <li>.deb, .rpm, AppImage, NixOS, Windows installer, macOS DMG (arm64 and x64)</li>
+        <li><code>SHA256SUMS</code> and GitHub build attestations for every file</li>
+      </ul>
+    </div>
+
+  </div>
+</div></section>
+
+<section class="block" id="agents"><div class="wrap">
+  <div class="split">
+    <div>
+      <div class="head"><div><h2>Let AI agents work on your servers, safely</h2></div></div>
+      <p>Click <b>Start</b> under <b>Settings &gt; MCP server</b>. Claude Code, Claude Desktop or Cursor can then find your saved hosts, run commands and snippets, and read or write files over SFTP.</p>
+      <p>The server listens on <code>127.0.0.1</code> only and requires a token. Passwords, keys and 2FA secrets are never handed to the agent. Termos asks for your approval before a command runs or a file is written, and stops the server when the vault locks.</p>
+      <a class="btn sm" href="docs/#mcp">MCP guide</a>
+    </div>
+    <div>
+<pre><code># Claude Code
+claude mcp add --transport http termos \
+  http://127.0.0.1:47322/mcp \
+  --header "Authorization: Bearer &lt;token&gt;"
+
+# Tools the agent gets
+list_hosts      run_command     list_snippets
+run_snippet     list_directory  read_file
+write_file</code></pre>
+      <p class="muted small">Termos shows ready-to-copy config with your token for each client.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="block" id="download"><div class="wrap">
+  <div class="head">
+    <div>
+      <h2>Download</h2>
+      <p>Latest release: <span id="rel">see the releases page</span>. Links point straight to the files.</p>
+    </div>
+    <a class="btn sm" href="https://github.com/adriyansyah-mf/TERMOS/releases">All releases</a>
+  </div>
+  <table class="t">
+    <tr><th>System</th><th>File</th><th>Install</th></tr>
+    <tr><td>Debian, Ubuntu, Kali, Mint</td><td><a data-asset="-amd64.deb" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.deb</a></td><td><code>sudo apt install ./termos-&lt;version&gt;-amd64.deb</code></td></tr>
+    <tr><td>Fedora, RHEL, Rocky, openSUSE</td><td><a data-asset="-x86_64.rpm" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.rpm</a></td><td><code>sudo dnf install ./termos-&lt;version&gt;-x86_64.rpm</code></td></tr>
+    <tr><td>Other Linux</td><td><a data-asset=".AppImage" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.AppImage</a></td><td><code>chmod +x</code> the file, then run it</td></tr>
+    <tr><td>NixOS</td><td><a data-asset=".nix" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.nix</a></td><td><code>nix-build termos-&lt;version&gt;.nix</code></td></tr>
+    <tr><td>Windows 10 / 11</td><td><a data-asset="-setup-x64.exe" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">Installer (.exe)</a></td><td>Run the installer</td></tr>
+    <tr><td>macOS 12+ Apple Silicon</td><td><a data-asset="-arm64.dmg" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.dmg (arm64)</a></td><td>Open the DMG, drag Termos to Applications</td></tr>
+    <tr><td>macOS 12+ Intel</td><td><a data-asset="-x64.dmg" href="https://github.com/adriyansyah-mf/TERMOS/releases/latest">.dmg (x64)</a></td><td>Open the DMG, drag Termos to Applications</td></tr>
+  </table>
+  <p class="muted small" style="margin-top:14px">Verify: <code>sha256sum -c SHA256SUMS --ignore-missing</code> and <code>gh attestation verify &lt;file&gt; --repo adriyansyah-mf/TERMOS</code>. First launch on an unsigned build: see <a href="docs/#requirements">requirements</a>.</p>
+</div></section>
+
+<section class="block" id="selfhost"><div class="wrap">
+  <div class="split">
+    <div>
+      <div class="head"><div><h2>Your server, your data</h2></div></div>
+      <p>Sync and teams run on a small server you host. It stores only encrypted records, so a stolen database reveals nothing without your account password.</p>
+      <a class="btn sm" href="docs/#server">Server guide</a>
+    </div>
+<pre><code>git clone https://github.com/adriyansyah-mf/TERMOS.git
+cd TERMOS/server
+./setup.sh
+docker compose up -d --build
+
+# internet access with automatic HTTPS
+docker compose --profile https up -d --build</code></pre>
+  </div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <span>Termos, MIT licensed.</span>
+  <span>
+    <a href="docs/">Docs</a> ·
+    <a href="https://github.com/adriyansyah-mf/TERMOS">Source</a> ·
+    <a href="https://github.com/adriyansyah-mf/TERMOS/releases">Releases</a> ·
+    <a href="https://github.com/adriyansyah-mf/TERMOS/blob/termos-native/CHANGELOG.md">Changelog</a> ·
+    <a href="https://github.com/adriyansyah-mf/TERMOS/blob/termos-native/SECURITY.md">Security</a>
+  </span>
+</div></footer>
+
+<script>
+// Point download links at the newest release's files. Without this they open the releases page.
+fetch('https://api.github.com/repos/adriyansyah-mf/TERMOS/releases/latest')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((rel) => {
+    if (!rel || !rel.tag_name) return
+    document.getElementById('rel').textContent = rel.tag_name
+    document.getElementById('hero-ver').textContent = rel.tag_name
+    for (const a of document.querySelectorAll('a[data-asset]')) {
+      const f = (rel.assets || []).find((x) => x.name.endsWith(a.dataset.asset))
+      if (f) a.href = f.browser_download_url
+    }
+  })
+  .catch(() => {})
+</script>
+</body>
+</html>
