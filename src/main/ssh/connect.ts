@@ -88,11 +88,14 @@ export function nextTotpCode(value: string): string {
   return totpAt(p, step)
 }
 
-/** True when the password the server asks for is (or ends with) the TOTP code. */
+/**
+ * True when the password the server asks for is (or ends with) the TOTP code. Only when
+ * the user chose so: by default the password prompt gets the password (saved, or typed
+ * by the user) and the code only answers a separate "Verification code" prompt.
+ */
 export function codeInPassword(r: ResolvedHost): boolean {
   if (!r.totp) return false
-  if (r.totpMode === 'password' || r.totpMode === 'append') return true
-  return !r.password
+  return r.totpMode === 'password' || r.totpMode === 'append'
 }
 
 /** Whether we have something to answer a password prompt with. */

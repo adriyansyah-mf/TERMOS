@@ -206,7 +206,7 @@ For servers that ask for a `Verification code:` after the password (for example 
 2. Click **Scan QR from image…** and pick a screenshot of the enrollment QR code, or paste the screenshot with `Ctrl+V`, or drop it on the field. A base32 secret or an `otpauth://totp/...` link can also be typed in. Google Authenticator export QR codes (`otpauth-migration://`) work too; if one holds several accounts, pick the right one.
 3. Check that the code shown under the field matches your authenticator app.
 4. Choose **Send the 2FA code as**:
-   - **Automatic** (default): the code answers a `Verification code:` prompt. If no password is saved, the `Password:` prompt gets the code too.
+   - **Verification code** (default): the code answers a `Verification code:` prompt. The `Password:` prompt always gets your password (saved, or typed when none is saved).
    - **The password**: the server's password *is* the authenticator code, even if a password is saved.
    - **Password + code**: the saved password followed by the code, typed as one password (common with RADIUS setups).
 5. Save.
