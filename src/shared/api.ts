@@ -125,6 +125,26 @@ export interface ImportResult {
   skipped: string[]
 }
 
+export interface McpCall {
+  at: number
+  tool: string
+  /** Host label, when the tool works on one. */
+  host?: string
+  /** Short description: the command, the path. */
+  detail?: string
+  ok: boolean
+  error?: string
+}
+
+export interface McpStatus {
+  running: boolean
+  url: string
+  /** Why the last start failed (port in use, ...). */
+  error?: string
+  /** Most recent tool calls, newest first. */
+  recent: McpCall[]
+}
+
 /** Request/response calls (ipcMain.handle). Every method returns a Promise in the renderer. */
 export interface TermosApi {
   vaultStatus(): VaultStatus
@@ -269,6 +289,12 @@ export interface TermosApi {
     name?: string
   ): void
 
+  mcpStatus(): McpStatus
+  mcpStart(): McpStatus
+  mcpStop(): McpStatus
+  /** New token; clients must be reconfigured. */
+  mcpRegenerateToken(): McpStatus
+
   openExternal(url: string): void
   appVersion(): string
 }
@@ -288,6 +314,7 @@ export interface TermosEvents {
   'sftp:progress': TransferProgress
   'sync:status': SyncStatus
   'share:status': ShareInfo[]
+  'mcp:status': McpStatus
 }
 
 export interface PreloadBridge {

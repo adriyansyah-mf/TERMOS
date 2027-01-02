@@ -242,9 +242,17 @@ class Vault extends EventEmitter {
   updateSettings(patch: Partial<Settings>): Settings {
     const d = this.get()
     // Account fields are owned by the sync service, never by the renderer.
-    d.settings = { ...d.settings, ...patch, sync: d.settings.sync }
+    // The MCP token is minted by the main process only.
+    const mcp = { ...d.settings.mcp, ...patch.mcp, token: d.settings.mcp.token }
+    d.settings = { ...d.settings, ...patch, sync: d.settings.sync, mcp }
     this.changed()
     return d.settings
+  }
+
+  setMcpToken(token: string): void {
+    const d = this.get()
+    d.settings.mcp = { ...d.settings.mcp, token }
+    this.changed()
   }
 
   setSync(patch: Partial<Settings['sync']>): void {
@@ -305,7 +313,8 @@ class Vault extends EventEmitter {
       ...DEFAULT_SETTINGS,
       ...(d.settings ?? {}),
       sync: { ...DEFAULT_SETTINGS.sync, ...(d.settings?.sync ?? {}) },
-      ai: { ...DEFAULT_SETTINGS.ai, ...(d.settings?.ai ?? {}) }
+      ai: { ...DEFAULT_SETTINGS.ai, ...(d.settings?.ai ?? {}) },
+      mcp: { ...DEFAULT_SETTINGS.mcp, ...(d.settings?.mcp ?? {}) }
     }
     for (const c of COLLECTIONS) if (!Array.isArray(out[c])) (out[c] as Entity[]) = []
     if (!Array.isArray(out.teams)) out.teams = []

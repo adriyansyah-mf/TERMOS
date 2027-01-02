@@ -236,6 +236,17 @@ export interface SyncSettings {
   lastError?: string
 }
 
+/** Local MCP server that lets AI agents (Claude Code, Cursor, ...) use saved hosts. */
+export interface McpSettings {
+  port: number
+  /** Bearer token clients must send; generated on first start. Never synced. */
+  token: string
+  /** Start the server whenever the vault is unlocked. */
+  autoStart: boolean
+  /** Ask in Termos before a tool runs a command or writes a file. */
+  confirm: boolean
+}
+
 export interface Settings {
   theme: string
   fontFamily: string
@@ -254,6 +265,7 @@ export interface Settings {
   ai: { enabled: boolean; apiKey: string; model: string }
   /** Offer the hybrid post-quantum key exchange (mlkem768x25519-sha256) first. */
   pqKex: boolean
+  mcp: McpSettings
 }
 
 export type Language = 'id' | 'en'
@@ -328,7 +340,8 @@ export const DEFAULT_SETTINGS: Settings = {
   lockOnSleep: true,
   sync: { enabled: false, serverUrl: '', token: '' },
   ai: { enabled: false, apiKey: '', model: 'claude-sonnet-5-5' },
-  pqKex: true
+  pqKex: true,
+  mcp: { port: 47322, token: '', autoStart: false, confirm: true }
 }
 
 export function emptyVault(): VaultData {

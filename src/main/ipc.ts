@@ -17,6 +17,7 @@ import { sync } from './sync'
 import { vault } from './vault'
 import { getLanguage, tr } from './i18n'
 import { loadLanguage, persistLanguage } from './prefs'
+import { mcp } from './mcp'
 
 const S = {
   id: {
@@ -89,11 +90,11 @@ const handlers: Handlers = {
   vaultCreate: (pw) => vault.create(pw),
   vaultUnlock: async (pw) => {
     await vault.unlock(pw)
-    sync.start()
+    afterUnlock()
   },
   vaultQuickUnlock: () => {
     vault.quickUnlock()
-    sync.start()
+    afterUnlock()
   },
   vaultLock: () => lockNow(),
   vaultChangePassword: (a, b) => vault.changePassword(a, b),
@@ -242,6 +243,11 @@ const handlers: Handlers = {
     void shell.openExternal(pve(id).consoleUrl(node, type, vmid, name))
   },
 
+  mcpStatus: () => mcp.status(),
+  mcpStart: () => mcp.start(),
+  mcpStop: () => mcp.stop(),
+  mcpRegenerateToken: () => mcp.regenerateToken(),
+
   openExternal: (url) => {
     if (/^https?:\/\//.test(url)) void shell.openExternal(url)
   },
@@ -297,6 +303,32 @@ export function registerIpc(window: BrowserWindow): void {
   sync.on('status', (s) => emit('sync:status', s))
   sharing.on('status', (s) => emit('share:status', s))
   sftpManager.onProgress = (p) => emit('sftp:progress', p)
+  mcp.on('status', (s) => emit('mcp:status', s))
+  mcp.version = app.getVersion()
+  mcp.confirmer = async (q) => {
+    if (!win || win.isDestroyed()) return 'deny'
+    if (win.isMinimized()) win.restore()
+    win.flashFrame(true)
+    const r = await dialog.showMessageBox(win, {
+      type: 'warning',
+      title: q.title,
+      message: q.message,
+      detail: q.detail,
+      buttons: [q.deny, q.allow],
+      defaultId: 0,
+      cancelId: 0,
+      checkboxLabel: q.trust,
+      noLink: true
+    })
+    win.flashFrame(false)
+    if (r.response !== 1) return 'deny'
+    return r.checkboxChecked ? 'trust' : 'allow'
+  }
+}
+
+function afterUnlock(): void {
+  sync.start()
+  if (vault.get().settings.mcp.autoStart) mcp.start().catch(() => {})
 }
 
 // ── auto-lock ────────────────────────────────────────────────────────────────
@@ -308,6 +340,7 @@ function activity(): void {
 
 function lockNow(): void {
   if (!vault.isUnlocked()) return
+  mcp.stop()
   sync.stop()
   sharing.stopAll()
   sessions.closeAll()
@@ -330,6 +363,7 @@ function startAutoLock(): void {
 }
 
 export function shutdown(): void {
+  mcp.stop()
   sync.stop()
   sharing.stopAll()
   sessions.closeAll()

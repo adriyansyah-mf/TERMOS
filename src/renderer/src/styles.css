@@ -341,6 +341,18 @@ button {
   resize: vertical;
   min-height: 90px;
 }
+.code-block {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
 .search {
   max-width: 300px;
 }

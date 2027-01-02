@@ -6,6 +6,7 @@ import { useStore } from '../store'
 import { THEMES } from '../themes'
 import { Check, Field } from '../components/ui'
 import { confirmDialog, promptDialog } from '../lib'
+import { McpSection } from './McpSection'
 
 const knownHostsS = {
   id: {
@@ -478,6 +479,8 @@ export function SettingsView(): React.JSX.Element {
           {t.lockNow}
         </button>
       </div>
+
+      <McpSection />
 
       <div className="section-title">{t.about}</div>
       <p className="muted small">{fmt(t.aboutBody, version)}</p>
