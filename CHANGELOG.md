@@ -3,6 +3,19 @@
 All notable changes to Termos are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 Releases before 0.6.0 are described on the [GitHub releases page](https://github.com/adriyansyah-mf/TERMOS/releases).
 
+## [Unreleased]
+
+## [0.8.0] - 2027-01-02
+
+### Added
+
+- **Server hardening.** A new **Hardening** view holds checklists (profiles) whose steps have a check command and an apply command. Each SSH host shows which steps are done; **Check** runs the checks and **Start auto hardening** applies the pending steps in order, re-checking each and stopping at the first failure. Includes a Debian / Ubuntu baseline with lockout guards. Profiles and results are stored in the vault and sync. Root steps use sudo; a saved password is sent on stdin only when sudo asks.
+- **Docker manager.** Hosts with Docker or Podman get a **Docker** button in the terminal toolbar: all containers with state, ports, CPU and memory; start, stop, restart, pause, kill, remove; logs, inspect, shell; images pull, remove and run with ports, environment, volumes and restart policy.
+- **More MCP tools.** `docker_list_containers`, `docker_logs`, `docker_container_action`, `list_hardening_profiles`, `hardening_status`, `hardening_check`, `hardening_apply`, `proxmox_list_resources`, `proxmox_guest_action`, `iac_list_files`, `iac_read_file`, `iac_write_file` and `iac_run`. Anything that changes a host asks for approval.
+- **New logo and app icon.**
+- **Infrastructure as Code for Proxmox.** **Proxmox > Infrastructure as Code** has a code editor and runs Terraform or OpenTofu (from your `PATH`) against the selected server: init, validate, format, plan, apply and destroy with live output. Apply uses the saved plan and is disabled after an edit. Starter code for a cloned VM, an ISO VM and an LXC container. Credentials reach the `bpg/proxmox` provider through environment variables, not files.
+- **Contributor guides.** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue forms for bugs and feature requests, a pull request template, and a CI workflow that runs typecheck, lint and tests on every pull request.
+
 ## [0.7.1] - 2027-01-02
 
 ### Security
