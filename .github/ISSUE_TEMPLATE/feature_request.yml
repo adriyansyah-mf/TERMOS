@@ -1,0 +1,65 @@
+name: Feature request
+description: Suggest something Termos should do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem first. A clear problem is easier to solve well than a ready-made solution.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+      placeholder: Each customer group needs its own VPN before I can reach their VMs, and I switch VPNs by hand.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How you imagine it working in Termos.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now instead
+      description: Workarounds or other tools you use for this.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Terminal or SSH connection
+        - SFTP
+        - Port forwarding
+        - Hosts, groups or vault
+        - Keychain
+        - Snippets
+        - Proxmox VE
+        - Terraform / Infrastructure as Code
+        - Docker manager
+        - Server hardening
+        - Sync or teams
+        - Session sharing
+        - MCP server (AI agents)
+        - Self-hosted sync server
+        - Something new
+    validations:
+      required: true
+
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to build it?
+      options:
+        - No, just suggesting
+        - Yes, with some guidance
+        - Yes, I can open a pull request
+    validations:
+      required: true

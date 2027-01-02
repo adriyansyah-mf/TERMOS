@@ -9,17 +9,19 @@
 <meta property="og:title" content="Termos: the SSH client for sysadmins">
 <meta property="og:description" content="Hosts, keys and passwords in one encrypted vault. SSH, SFTP, port forwarding, Proxmox and team sync through your own server.">
 <meta property="og:image" content="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon.png" sizes="512x512">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim')</script>
 </head>
 <body class="home">
 <header class="top"><div class="wrap"><nav>
-  <a class="brand" href="./"><img src="icon.png" alt="">Termos</a>
+  <a class="brand" href="./"><img src="logo.svg" alt="">Termos</a>
   <span class="sp"></span>
   <a class="l opt" href="#why">Why Termos</a>
   <a class="l opt" href="#features">Features</a>
+  <a class="l opt" href="#hardening">Hardening</a>
   <a class="l opt" href="#agents">AI agents</a>
   <a class="l opt" href="#download">Download</a>
   <a class="l" href="docs/">Docs</a>
@@ -31,9 +33,9 @@
 <section class="hero2">
   <div class="gridbg"></div>
   <div class="wrap in">
-    <a class="pill" href="docs/#mcp"><b>New</b> Let AI agents use your servers through MCP</a>
+    <a class="pill" href="#hardening"><b>New</b> Server hardening checklists, a Docker manager and Terraform for Proxmox</a>
     <h1><span class="grad">The SSH client that runs your whole fleet.</span></h1>
-    <p class="lede">Terminals, SFTP, port forwarding and Proxmox in one fast desktop app. Your hosts, keys and passwords stay in an encrypted vault, and sync to your team through a server you own.</p>
+    <p class="lede">Terminals, SFTP, port forwarding, Docker, Proxmox and server hardening in one fast desktop app. Your hosts, keys and passwords stay in an encrypted vault, and sync to your team through a server you own.</p>
     <div class="row">
       <a class="btn primary lg" href="#download">Download <span id="hero-ver"></span></a>
       <a class="btn lg" href="docs/">Read the docs</a>
@@ -58,11 +60,12 @@
             <div>Keychain <kbd>Ctrl 2</kbd></div>
             <div>Snippets <kbd>Ctrl 3</kbd></div>
             <div>Proxmox <kbd>Ctrl 5</kbd></div>
+            <div>Hardening</div>
             <div>Sync &amp; team <kbd>Ctrl 8</kbd></div>
           </div>
           <div class="main">
             <div class="tabs"><span class="on">web-1</span><span>db-primary</span><span>pve-node-2</span><span>Local</span></div>
-            <div class="tools"><span>Snippet</span><span>SFTP</span><span>Monitor</span><span>Containers</span><span>Share</span><span>Record</span></div>
+            <div class="tools"><span>Snippet</span><span>SFTP</span><span>Monitor</span><span>Containers</span><span>Docker</span><span>Share</span><span>Record</span></div>
             <div class="panes">
 <div class="term"><span class="d">Last login: Sat Jan  2 09:14:03 from 10.0.4.18</span>
 <span class="p">deploy@web-1</span>:~$ systemctl status nginx --no-pager
@@ -99,11 +102,11 @@ nginx: configuration file test is successful
 <!-- protocols -->
 <section class="strip"><div class="wrap">
   <p>One place for everything you connect to</p>
-  <ul><li>SSH</li><li>SFTP</li><li>Mosh</li><li>Telnet</li><li>Serial</li><li>Proxmox</li><li>Docker</li><li>Kubernetes</li><li>MCP</li></ul>
+  <ul><li>SSH</li><li>SFTP</li><li>Mosh</li><li>Telnet</li><li>Serial</li><li>Proxmox</li><li>Docker</li><li>Podman</li><li>Kubernetes</li><li>Terraform</li><li>MCP</li></ul>
   <div class="stats">
     <div><b>3</b><span>desktop platforms</span></div>
     <div><b>6</b><span>split panes in one tab</span></div>
-    <div><b>7</b><span>tools for AI agents</span></div>
+    <div><b>20</b><span>tools for AI agents</span></div>
     <div><b>0</b><span>plaintext on your sync server</span></div>
   </div>
 </div></section>
@@ -119,9 +122,9 @@ nginx: configuration file test is successful
     <div class="pillar"><span class="n">01</span><h3>Connect to anything</h3><p>Jump hosts, SOCKS and HTTP proxies, port knocking, X11, Mosh, Telnet and serial ports. Import from <code>~/.ssh/config</code>, PuTTY, MobaXterm, AWS, DigitalOcean and Azure.</p><span class="spec">ProxyJump · FIDO2 · mlkem768x25519</span></div>
     <div class="pillar"><span class="n">02</span><h3>Work in parallel</h3><p>Tabs with up to six panes, saved workspaces, a command palette and snippets you can broadcast to every pane at once.</p><span class="spec">Ctrl K · workspaces · broadcast</span></div>
     <div class="pillar"><span class="n">03</span><h3>Log in without friction</h3><p>Termos types the TOTP code for you, including Google Authenticator exports and RADIUS style password plus code prompts.</p><span class="spec">TOTP · SHA1/256/512 · QR import</span></div>
-    <div class="pillar"><span class="n">04</span><h3>See the host, not only the shell</h3><p>Live CPU, memory and disk beside the terminal, containers from Docker, Podman and Kubernetes, and SFTP with in-place editing.</p><span class="spec">monitor · containers · SFTP</span></div>
+    <div class="pillar"><span class="n">04</span><h3>See the host, not only the shell</h3><p>Live CPU, memory and disk beside the terminal, a full Docker and Podman manager, Kubernetes pods, and SFTP with in-place editing.</p><span class="spec">monitor · docker · SFTP</span></div>
     <div class="pillar"><span class="n">05</span><h3>Share with your team</h3><p>End-to-end encrypted sync and team vaults through a server you host. Share a live terminal by link when you need a second pair of eyes.</p><span class="spec">E2E sync · team vaults · live share</span></div>
-    <div class="pillar"><span class="n">06</span><h3>Let agents help, safely</h3><p>A one-click local MCP server lets Claude Code or Cursor use your hosts. Every command and file write waits for your approval.</p><span class="spec">127.0.0.1 · bearer token · approval</span></div>
+    <div class="pillar"><span class="n">06</span><h3>Harden every server the same way</h3><p>Write your hardening checklist once. Termos checks each host, shows what is done, and applies the rest in one click. AI agents can help too, with your approval.</p><span class="spec">checklists · auto hardening · MCP</span></div>
   </div>
 </div></section>
 
@@ -208,8 +211,9 @@ bastion
         <li>Snapshots: create, roll back, delete</li>
         <li>SSH to a node, <code>pct enter</code>, serial console or noVNC</li>
         <li>Save any VM as an SSH host</li>
+        <li>Create VMs as code with Terraform or OpenTofu, in a built-in editor <span class="new">New</span></li>
       </ul>
-      <a class="btn sm" href="docs/#proxmox">Proxmox guide</a>
+      <a class="btn sm" href="docs/#proxmox">Proxmox guide</a> <a class="btn sm" href="docs/#terraform">Terraform guide</a>
     </div>
     <div class="win pve" role="img" aria-label="A Proxmox table of virtual machines with status and usage">
       <div class="bar"><i></i><i></i><i></i><b>Proxmox</b></div>
@@ -223,6 +227,65 @@ bastion
         <tr><td class="m">200</td><td>ct-pihole</td><td><span class="dot ok"></span> running</td><td class="hide-s"><span class="meter"><i style="width:2%"></i></span>2%</td><td><span class="meter"><i style="width:9%"></i></span>9%</td><td class="m hide-s">31d 1h</td></tr>
       </table>
       <div class="act"><span>Start</span><span>Shutdown</span><span>Reboot</span><span>Snapshot</span><span>Console</span><span>Save as host</span></div>
+    </div>
+  </div>
+
+  <!-- spotlight: docker -->
+  <div class="spot rev rv" id="docker">
+    <div>
+      <p class="kicker">Docker and Podman <span class="new" style="margin-left:6px">New</span></p>
+      <h2 class="h2">Every container, without typing docker ps</h2>
+      <p class="lede">When a host has Docker or Podman, a <b>Docker</b> button appears next to the terminal. Start, stop and restart containers, read their logs, pull images and run new ones from a form.</p>
+      <ul class="ticks">
+        <li>All containers with state, ports, CPU and memory</li>
+        <li>Logs with auto refresh, inspect, shell in one click</li>
+        <li>Images: pull, remove, run with ports, env and volumes</li>
+        <li>Works over the SSH session you already have open</li>
+      </ul>
+      <a class="btn sm" href="docs/#docker">Docker guide</a>
+    </div>
+    <div class="win pve" role="img" aria-label="Termos Docker manager listing containers with state, ports and resource use">
+      <div class="bar"><i></i><i></i><i></i><b>Docker · web-1</b></div>
+      <div class="nodes"><span class="on">Containers (5)</span><span>Images (9)</span></div>
+      <table>
+        <tr><th>Name</th><th>Status</th><th class="hide-s">Ports</th><th>CPU</th><th class="hide-s">RAM</th></tr>
+        <tr><td><span class="dot ok"></span> nginx</td><td>Up 14 days</td><td class="m hide-s">80, 443</td><td class="m">0.4%</td><td class="m hide-s">18 MiB</td></tr>
+        <tr><td><span class="dot ok"></span> api</td><td>Up 2 hours</td><td class="m hide-s">8080</td><td class="m">6.1%</td><td class="m hide-s">212 MiB</td></tr>
+        <tr><td><span class="dot ok"></span> postgres</td><td>Up 14 days</td><td class="m hide-s">5432</td><td class="m">1.8%</td><td class="m hide-s">96 MiB</td></tr>
+        <tr><td><span class="dot ok"></span> redis</td><td>Up 14 days</td><td class="m hide-s">-</td><td class="m">0.2%</td><td class="m hide-s">7 MiB</td></tr>
+        <tr><td><span class="dot"></span> migrate</td><td>Exited (0)</td><td class="m hide-s">-</td><td class="m">-</td><td class="m hide-s">-</td></tr>
+      </table>
+      <div class="act"><span>Shell</span><span>Stop</span><span>Restart</span><span>Logs</span><span>Inspect</span><span>Run container</span></div>
+    </div>
+  </div>
+
+  <!-- spotlight: hardening -->
+  <div class="spot rv" id="hardening">
+    <div>
+      <p class="kicker">Server hardening <span class="new" style="margin-left:6px">New</span></p>
+      <h2 class="h2">A hardening checklist that checks itself</h2>
+      <p class="lede">Write each step as a check command and an apply command, or start from the Debian and Ubuntu baseline. Termos runs the checks on every host, shows what is done, and <b>Start auto hardening</b> applies the rest.</p>
+      <ul class="ticks">
+        <li>Checklists and results live in the encrypted vault and sync</li>
+        <li>Applies one step at a time, re-checks, stops at the first failure</li>
+        <li>Guards against lockouts: no root login change while logged in as root</li>
+        <li>sudo with the saved password, sent on stdin only</li>
+      </ul>
+      <a class="btn sm" href="docs/#hardening">Hardening guide</a>
+    </div>
+    <div class="win pve" role="img" aria-label="Termos hardening checklist for one host, five of seven steps done">
+      <div class="bar"><i></i><i></i><i></i><b>Hardening · Linux baseline</b></div>
+      <div class="nodes"><span class="on">web-1 · 5 of 7 done</span><span>db-primary · 7 of 7</span><span class="hide-s">cache-1 · not checked</span></div>
+      <table>
+        <tr><td><span class="dot ok"></span> SSH: no root login</td><td class="m">done</td></tr>
+        <tr><td><span class="dot ok"></span> SSH: key login only</td><td class="m">done</td></tr>
+        <tr><td><span class="dot ok"></span> Automatic security updates</td><td class="m">done</td></tr>
+        <tr><td><span class="dot bad"></span> Firewall on (ufw), SSH allowed</td><td class="m">not done</td></tr>
+        <tr><td><span class="dot bad"></span> fail2ban running</td><td class="m">not done</td></tr>
+        <tr><td><span class="dot ok"></span> Kernel network hardening</td><td class="m">done</td></tr>
+        <tr><td><span class="dot ok"></span> No empty passwords</td><td class="m">done</td></tr>
+      </table>
+      <div class="act"><span>Check</span><span class="pri">Start auto hardening</span></div>
     </div>
   </div>
 </div></section>
@@ -242,9 +305,12 @@ bastion
         <div><code>list_directory</code>over SFTP</div>
         <div><code>read_file</code>over SFTP</div>
         <div><code>write_file</code>needs approval</div>
-        <div><code>127.0.0.1</code>token required</div>
+        <div><code>docker_*</code>containers and logs</div>
+        <div><code>hardening_*</code>status, check, apply</div>
+        <div><code>proxmox_*</code>VMs and containers</div>
+        <div><code>iac_*</code>Terraform files and runs</div>
       </div>
-      <p class="muted small">Passwords, keys and 2FA secrets are never handed to the agent. The server stops when the vault locks.</p>
+      <p class="muted small">Anything that changes a host asks for approval first. Passwords, keys and 2FA secrets are never handed to the agent, and the server listens on <code>127.0.0.1</code> with a token. It stops when the vault locks.</p>
       <a class="btn sm" href="docs/#mcp">MCP guide</a>
     </div>
     <div class="agent">
@@ -348,8 +414,21 @@ bastion
       <ul>
         <li><b>Host monitor</b>: live CPU, memory, swap, disk, load and network</li>
         <li><b>Containers</b>: Docker, Podman and Kubernetes; open a shell in one click</li>
+        <li><b>Docker manager</b> for hosts where Docker or Podman is found</li>
         <li><b>SFTP</b> next to the terminal</li>
         <li>Distro detection with a badge on each host</li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Docker and Podman <a href="docs/#docker">Guide</a></h3>
+      <ul>
+        <li><b>Detected automatically</b> on each SSH session; a Docker button appears <span class="new">New</span></li>
+        <li>All containers with state, ports, CPU and memory, refreshed live</li>
+        <li>Start, stop, restart, pause, resume, kill and remove</li>
+        <li>Logs with tail size and auto refresh; <code>inspect</code> as formatted JSON</li>
+        <li>Open a shell inside a running container in a new pane</li>
+        <li>Images: list, pull, remove, and <b>run a container</b> with ports, env, volumes and restart policy</li>
       </ul>
     </div>
 
@@ -426,6 +505,19 @@ bastion
         <li>Per-node task log</li>
         <li>SSH to a node, <code>pct enter</code>, VM serial console, <b>noVNC</b> web console</li>
         <li>Save a VM or container as an SSH host</li>
+        <li><b>Infrastructure as Code</b>: a Terraform / OpenTofu editor with init, validate, format, plan, apply and destroy, plus VM and LXC starter code <span class="new">New</span></li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <h3>Server hardening <a href="docs/#hardening">Guide</a></h3>
+      <ul>
+        <li><b>Hardening profiles</b>: steps with a check command and an apply command <span class="new">New</span></li>
+        <li>Debian / Ubuntu baseline to start from: SSH, updates, ufw, fail2ban, sysctl, empty passwords</li>
+        <li><b>Automatic checklist per host</b>: what is done, what is not, when it was checked</li>
+        <li><b>Start auto hardening</b>: applies pending steps in order, re-checks, stops at the first failure</li>
+        <li>Apply or re-check a single step; see each step's output</li>
+        <li>Profiles and results are stored in the <b>encrypted vault</b> and sync to your devices and team</li>
       </ul>
     </div>
 
@@ -434,7 +526,7 @@ bastion
       <ul>
         <li><b>One-click local MCP server</b> in Settings <span class="new">New</span></li>
         <li>Works with Claude Code, Claude Desktop, Cursor and other MCP clients</li>
-        <li>Tools: list hosts, run commands, list and run snippets, list folders, read and write files</li>
+        <li>Tools: hosts, commands, snippets, files over SFTP, Docker containers and logs, hardening status, check and apply, Proxmox VMs and Terraform runs <span class="new">New</span></li>
         <li>Approval dialog before commands and file writes</li>
         <li>Credentials never leave Termos; <code>127.0.0.1</code> only, bearer token</li>
         <li>Recent activity log; optional auto-start when the vault unlocks</li>
@@ -605,13 +697,15 @@ const DEMOS = [
   ['Verification code:', '  sent by Termos', 'Welcome to bastion'],
   ['[web-1] [db-1] [cache-1]', '  split: grid, 3 panes', '  workspace saved'],
   ['cpu  12%  mem  41%', 'disk  46G free  load 0.31', 'docker: 6 running'],
+  ['docker: 5 containers, 9 images', 'restart api  ok', 'logs api --tail 200'],
   ['prod/', '  web-1  (inherits user, key)', '  db-1   (inherits user, key)'],
   ['import ~/.ssh/config', '  12 hosts found', '  imported 12 hosts'],
   ['$ ssh-keygen -t ed25519', 'Generated key "laptop"', 'Copy install command'],
   ['sftp> put release.tar.gz', 'release.tar.gz  100%  18 MB', 'sftp> chmod 644 nginx.conf'],
   ['-L 5432:db-1:5432', 'listening on 127.0.0.1:5432', 'rule starts with web-1'],
   ['restart {{service:app}}', 'service? app', '-> 4 panes, broadcast'],
-  ['VM 100 web-1   running', 'snapshot "before-upgrade"', 'console: noVNC'],
+  ['VM 100 web-1   running', 'snapshot "before-upgrade"', 'terraform plan: 1 to add'],
+  ['web-1: 5 of 7 done', 'apply: fail2ban running  ok', 'web-1: 7 of 7 done'],
   ['agent: run df -h /var', 'Allow this command?  [Allow]', '/dev/sda2  41% /var'],
   ['vault locked', 'Argon2id + XChaCha20', 'auto-lock in 5 min'],
   ['sync: 3 devices', 'team vault: ops (5 members)', 'share link: live, read-only'],

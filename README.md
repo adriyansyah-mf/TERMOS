@@ -57,6 +57,20 @@ Website and documentation: <https://adriyansyah-mf.github.io/TERMOS/>.
 - **Containers**: list Docker, Podman and Kubernetes containers on the host and open a shell in one click
 - **SFTP**: file browser next to the terminal (see below)
 
+### Docker and Podman
+
+- Detected on each SSH session; a **Docker** button appears when the host has Docker or Podman
+- All containers with state, ports, CPU and memory; start, stop, restart, pause, resume, kill, remove
+- Logs with auto refresh, inspect as JSON, open a shell in a new pane
+- Images: list, pull, remove, and run a container with ports, environment, volumes and restart policy
+
+### Server hardening
+
+- Hardening profiles: checklists whose steps have a check command and an apply command
+- Debian / Ubuntu baseline to start from (SSH, automatic updates, ufw, fail2ban, sysctl, empty passwords)
+- Automatic checklist per host, and **Start auto hardening** to apply the pending steps in order
+- Profiles and results are stored in the encrypted vault and sync
+
 ### Hosts and vault
 
 - Nested groups; group settings (user, port, key, proxy, jump host, theme) are inherited by the hosts inside
@@ -103,11 +117,12 @@ Website and documentation: <https://adriyansyah-mf.github.io/TERMOS/>.
 - Per-node task log
 - SSH to a node (custom SSH port supported), `pct enter` into a container, VM serial console (`qm terminal`), noVNC web console
 - Save a VM or container as an SSH host
+- **Infrastructure as Code**: write Terraform or OpenTofu in a built-in editor and run init, validate, format, plan, apply and destroy against the server, with live output
 
 ### AI agents (MCP)
 
 - One-click local MCP server in **Settings > MCP server** for Claude Code, Claude Desktop, Cursor and other MCP clients
-- Tools: list hosts, run commands, list and run snippets, list folders, read and write files over SFTP
+- Tools: hosts, commands, snippets, files over SFTP, Docker containers and logs, hardening status / check / apply, Proxmox resources and guest actions, Terraform files and runs
 - Listens on `127.0.0.1` only with a bearer token; credentials are never handed to the agent; commands and file writes ask for approval
 - Setup and client config: [MCP guide](https://adriyansyah-mf.github.io/TERMOS/docs/#mcp)
 
@@ -220,6 +235,14 @@ Turn on recording for a session to save it as an asciinema `.cast` file. Recordi
 
 While connected to an SSH host, open the side panels from the terminal toolbar. The monitor shows CPU, memory, swap, disk, load and network. The container panel lists Docker, Podman and Kubernetes containers and opens a shell in the one you pick. If none of `docker`, `podman` or `kubectl` is usable on the host, the panel says so.
 
+### Docker manager
+
+When the host has `docker` or `podman`, a **Docker** (or **Podman**) button appears in the terminal toolbar. It lists every container with status, ports, CPU and memory and lets you start, stop, restart, pause, kill or remove them, read logs (with auto refresh), inspect, and open a shell in a new pane. The **Images** tab pulls, removes and runs images; **Run container** takes ports, environment, volumes and a restart policy, and every value is validated and quoted before it reaches the host. *Permission denied* means the SSH user may not use the Docker socket: add it to the `docker` group.
+
+### Server hardening
+
+Open **Hardening** in the sidebar. Start from **Add the Linux baseline example** or write a profile: each step has a check command (exit 0 = done) and an optional apply command, and can run as root. **Check** runs the checks on a host without changing anything; **Start auto hardening** applies the pending steps one at a time, re-checks each, and stops at the first failure. Root steps use `sudo` when the login user is not root: the host's saved password is sent on stdin only when sudo asks for it; without one, sudo must be `NOPASSWD`. The baseline refuses to turn off root login while you are logged in as root, or password login when your user has no `authorized_keys`. Profiles and results live in the vault and sync. Details: [hardening guide](https://adriyansyah-mf.github.io/TERMOS/docs/#hardening).
+
 ### Production guard
 
 Mark a host as production and Termos asks for confirmation before sending commands that match dangerous patterns.
@@ -264,6 +287,17 @@ Open **Snippets** and create a command (multi-line is fine). In a terminal tab, 
 4. For the **SSH** button on a node, set **SSH host for node** to a saved host, or leave it empty (Termos SSHes as `root` to the node IP).
 
 `pct enter` (containers) and **Serial** (VMs; needs a serial console enabled on the VM) run over SSH to the node. **SSH** on a VM uses the IP reported by the QEMU guest agent or the container interface.
+
+#### Creating VMs with Terraform
+
+Needs `terraform` or `tofu` on your `PATH`. Open **Proxmox > Infrastructure as Code**.
+
+1. **Init** downloads the [`bpg/proxmox`](https://registry.terraform.io/providers/bpg/proxmox/latest) provider. The starter `main.tf` already declares it.
+2. Write resources in the editor, or pick **Insert example** (VM cloned from a template, empty VM with an ISO, LXC container). The node, first VM template and a storage are filled in from your server.
+3. **Validate**, then **Plan**. **Apply** is enabled only after a plan, and applies exactly that plan. Editing the code discards it.
+4. **Destroy** removes everything the code manages, after a confirmation.
+
+The server's endpoint and credentials reach the provider through environment variables (`PROXMOX_VE_*`); they are not written to any file. Files live in Termos's data folder under `iac/<server>/` (**Open folder**), and the Terraform state there is **not encrypted**. Some provider features (uploading files, importing disks) also need SSH access; add an `ssh` block to the `provider "proxmox"` section for those.
 
 ### Syncing across devices
 
@@ -389,6 +423,7 @@ Other commands:
 | `npm run typecheck` | TypeScript checks |
 | `npm run lint` | ESLint |
 | `npm run test:crypto` | Cryptography unit tests |
+| `npm run test:iac` / `test:docker` / `test:hardening` | Terraform, Docker and hardening unit tests |
 | `npm run build:linux` | AppImage, deb and rpm packages into `dist/` |
 | `npm run build:win` | Windows installer into `dist/` |
 | `npm run build:mac` | macOS DMG into `dist/` (on macOS) |
@@ -416,12 +451,16 @@ src/
   renderer/        React UI: views/ (pages), components/ (terminal, SFTP, palette, dialogs)
   shared/          data types and API definitions shared by main and UI
 server/            self-hosted sync server (Node.js + PostgreSQL, Docker)
-test/              cryptography unit tests
+test/              unit tests (crypto, Terraform, Docker, hardening)
 build/             icons and packaging hooks (Electron fuses)
 patches/           patch-package patches (ssh2 post-quantum key exchange)
 DESIGN.md          UI design direction
 SECURITY.md        threat model and security details
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and the rules for changes, and the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
 
 ## Not available yet
 

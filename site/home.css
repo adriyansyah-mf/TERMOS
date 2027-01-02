@@ -26,6 +26,7 @@ body.home { overflow-x: hidden; }
 }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); vertical-align: middle; }
 .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(95, 184, 120, 0.15); }
+.dot.bad { background: #e8665e; box-shadow: 0 0 0 3px rgba(232, 102, 94, 0.15); }
 
 /* hero */
 .hero2 { padding: 88px 0 0; text-align: center; }
@@ -158,6 +159,7 @@ body.home { overflow-x: hidden; }
 .pve .meter i { display: block; height: 100%; background: var(--muted); }
 .pve .act { display: flex; gap: 6px; padding: 10px 12px; flex-wrap: wrap; }
 .pve .act span { border: 1px solid var(--line-2); border-radius: 3px; padding: 2px 9px; color: var(--muted); font-size: 11.5px; }
+.pve .act span.pri { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); font-weight: 600; }
 .pve .nodes { display: flex; gap: 0; border-bottom: 1px solid var(--line); background: #181818; }
 .pve .nodes span { padding: 7px 14px; color: var(--muted); font-size: 12px; border-right: 1px solid var(--line); }
 .pve .nodes span.on { color: var(--text); background: var(--panel); }

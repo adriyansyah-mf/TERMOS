@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Documentation · Termos</title>
 <meta name="description" content="Termos documentation: installation, getting started, every feature guide, MCP server for AI agents, self-hosted sync server, shortcuts, security and troubleshooting.">
-<link rel="icon" href="../icon.png">
+<link rel="icon" href="../icon.png" sizes="512x512">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <header class="top"><div class="wrap"><nav>
-  <a class="brand" href="../"><img src="../icon.png" alt="">Termos</a>
+  <a class="brand" href="../"><img src="../logo.svg" alt="">Termos</a>
   <span class="sp"></span>
   <a class="l opt" href="../#features">Features</a>
   <a class="l opt" href="../#download">Download</a>
@@ -37,9 +38,12 @@
   <a href="#sftp">SFTP</a>
   <a href="#forwarding">Port forwarding</a>
   <a href="#monitor">Monitor and containers</a>
+  <a href="#docker">Docker manager</a>
   <a href="#recording">Session recording</a>
   <a href="#guard">Production guard</a>
   <a href="#proxmox">Proxmox VE</a>
+  <a href="#terraform">Terraform for Proxmox</a>
+  <a href="#hardening">Server hardening</a>
   <a href="#mcp">AI agents (MCP)</a>
   <p>Sync</p>
   <a href="#sync">Syncing devices</a>
@@ -170,6 +174,18 @@ journalctl -u {{service}} -n {{lines:50}} --no-pager</code></pre>
 <h2 id="monitor">Host monitor and containers</h2>
 <p>While connected to an SSH host, open the side panels from the terminal toolbar. <b>Monitor</b> shows live CPU, memory, swap, disk, load and network. <b>Containers</b> lists Docker, Podman and Kubernetes containers and opens a shell in the one you pick; if none of <code>docker</code>, <code>podman</code> or <code>kubectl</code> works on the host, the panel says so. Termos also detects the distro and shows it as a badge on the host.</p>
 
+<h2 id="docker">Docker manager</h2>
+<p>When you connect to an SSH host, Termos quietly checks whether <code>docker</code> or <code>podman</code> is installed. If one is, a <b>Docker</b> (or <b>Podman</b>) button appears in the terminal toolbar. It opens a manager that works over the same SSH connection.</p>
+<ul>
+  <li><b>Containers</b>: every container, running or stopped, with status, ports, CPU and memory. The list refreshes every few seconds. Start, stop, restart, pause, resume, kill and remove (<code>rm -f</code>, volumes are kept). Stop, kill and remove ask first.</li>
+  <li><b>Logs</b>: the last 100 to 5000 lines with timestamps, with optional auto refresh every 3 seconds.</li>
+  <li><b>Inspect</b>: the container or image configuration as formatted JSON.</li>
+  <li><b>Shell</b>: opens <code>docker exec -it</code> with bash (or sh) in a new pane of the same tab.</li>
+  <li><b>Images</b>: list, pull by name (for example <code>nginx:1.27</code>), remove, or run.</li>
+  <li><b>Run container</b>: image, name, ports (<code>8080:80</code>, one per line), environment (<code>KEY=value</code>), volumes (<code>/host:/container:ro</code>), restart policy and an optional command. Every value is checked and quoted before it reaches the host.</li>
+</ul>
+<p>If the list shows <i>permission denied</i>, your SSH user may not use the Docker socket. Add it to the <code>docker</code> group (then log in again) or connect as a user who can.</p>
+
 <h2 id="recording">Session recording</h2>
 <p>Turn on recording for a session to save it as an asciinema <code>.cast</code> file. Recordings can be replayed in the built-in player.</p>
 
@@ -184,6 +200,42 @@ journalctl -u {{service}} -n {{lines:50}} --no-pager</code></pre>
   <li>For the <b>SSH</b> button on a node, set <b>SSH host for node</b> to a saved host, or leave it empty (Termos connects as <code>root</code> to the node IP).</li>
 </ol>
 <p>You can start, shut down, reboot, suspend, resume and force stop guests; create, roll back and delete snapshots; read the per-node task log; open the noVNC console; and save a VM or container as an SSH host. <code>pct enter</code> (containers) and <b>Serial</b> (VMs with a serial console enabled) run over SSH to the node. <b>SSH</b> on a VM uses the IP reported by the QEMU guest agent or the container interface.</p>
+
+<h3 id="terraform">Creating VMs with Terraform</h3>
+<p>Termos has a code editor and a runner for <a href="https://developer.hashicorp.com/terraform">Terraform</a> or <a href="https://opentofu.org">OpenTofu</a>, so VMs and containers can be described as code. Install <code>terraform</code> or <code>tofu</code> and make sure it is on your <code>PATH</code>, then open <b>Proxmox &gt; Infrastructure as Code</b>.</p>
+<ol>
+  <li>Click <b>Init</b>. It downloads the <a href="https://registry.terraform.io/providers/bpg/proxmox/latest">bpg/proxmox</a> provider, which the starter <code>main.tf</code> already declares.</li>
+  <li>Write resources in the editor, or choose <b>Insert example</b>: a VM cloned from a template, an empty VM that boots from an ISO, or an LXC container. The node, the first VM template and a storage are filled in from your server. <kbd>Ctrl S</kbd> saves; add files such as <code>variables.tf</code> with <b>+</b>.</li>
+  <li>Click <b>Validate</b>, then <b>Plan</b>. Output streams into the panel below the editor.</li>
+  <li>Click <b>Apply</b>. It is enabled only after a plan and applies exactly that plan; editing the code discards the plan.</li>
+  <li><b>Destroy</b> removes everything the code manages, after a confirmation.</li>
+</ol>
+<p>The server's endpoint and credentials reach the provider through <code>PROXMOX_VE_*</code> environment variables and are never written to a file. Workspace files live in Termos's data folder under <code>iac/&lt;server&gt;/</code> (<b>Open folder</b>). The Terraform state stored there is <b>not encrypted</b>. Features such as uploading files or importing disks also need SSH access; add an <code>ssh</code> block to the <code>provider "proxmox"</code> section for those.</p>
+
+<h2 id="hardening">Server hardening</h2>
+<p>Open <b>Hardening</b> in the sidebar. A <b>profile</b> is a checklist; each step has a <b>check</b> command that exits 0 when the step is already in place, and an optional <b>apply</b> command that puts it in place. Profiles and per-host results are stored in the encrypted vault and sync to your other devices and your team.</p>
+<ol>
+  <li>Click <b>Add the Linux baseline example</b> to start from a Debian / Ubuntu checklist, or <b>New profile</b> to write your own. <b>Edit</b> changes titles, commands and order; tick <b>Run as root</b> for steps that need it.</li>
+  <li>Each SSH host is listed with its progress. Click <b>Check</b> to run every check command. Nothing is changed on the host. Expand a host to see each step as done, not done, error or manual, with its output.</li>
+  <li>Click <b>Start auto hardening</b>. Termos lists the steps it will apply and asks first. It then applies pending steps one at a time, checks each again, and stops at the first step that still fails. You can also <b>Apply</b> or <b>Re-check</b> a single step.</li>
+</ol>
+<h3>The baseline profile</h3>
+<table class="t">
+  <tr><th>Step</th><th>What apply does</th></tr>
+  <tr><td>SSH: no root login</td><td>Writes <code>PermitRootLogin no</code> to <code>/etc/ssh/sshd_config.d/10-termos-hardening.conf</code>, tests the config and reloads sshd. Refuses if you are logged in as root.</td></tr>
+  <tr><td>SSH: key login only</td><td>Turns off password and keyboard-interactive login. Refuses unless your user has <code>~/.ssh/authorized_keys</code>.</td></tr>
+  <tr><td>Automatic security updates</td><td>Installs and enables <code>unattended-upgrades</code>.</td></tr>
+  <tr><td>Firewall on (ufw)</td><td>Allows the port sshd listens on, denies other incoming traffic, enables ufw.</td></tr>
+  <tr><td>fail2ban running</td><td>Installs and starts fail2ban.</td></tr>
+  <tr><td>Kernel network hardening</td><td>Writes <code>/etc/sysctl.d/90-termos-hardening.conf</code> (SYN cookies, no ICMP redirects, reverse path filter, restricted kernel pointers and dmesg).</td></tr>
+  <tr><td>No empty passwords</td><td>Check only: lists accounts with an empty password for you to fix.</td></tr>
+</table>
+<h3>How commands run</h3>
+<ul>
+  <li>Each command runs on its own SSH exec channel, without a terminal, as <code>sh -c</code>.</li>
+  <li>Root steps run through <code>sudo</code> when the login user is not root. If the host has a saved password, Termos sends it to sudo on stdin only after sudo asks for it, and closes stdin right after, so the command itself never sees it. Without a saved password, sudo must allow the user without one (<code>NOPASSWD</code>); otherwise the step fails with sudo's message.</li>
+  <li>Read the commands before running them. Changes to SSH and the firewall can cut off access; keep a console (for example Proxmox noVNC) at hand for new servers.</li>
+</ul>
 
 <h2 id="mcp">AI agents (MCP server)</h2>
 <p>Termos can run a local <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server so AI agents such as Claude Code, Claude Desktop or Cursor can use your saved SSH hosts.</p>
@@ -229,12 +281,24 @@ journalctl -u {{service}} -n {{lines:50}} --no-pager</code></pre>
   <tr><td><code>list_directory</code></td><td>Lists a folder over SFTP (type, size, modified time, name).</td><td>No</td></tr>
   <tr><td><code>read_file</code></td><td>Reads a text file over SFTP (256 KB by default, up to 1 MB).</td><td>No</td></tr>
   <tr><td><code>write_file</code></td><td>Writes a text file over SFTP, replacing it if it exists.</td><td>Yes</td></tr>
+  <tr><td><code>docker_list_containers</code></td><td>Docker or Podman containers on a host, with state, ports, CPU and memory.</td><td>No</td></tr>
+  <tr><td><code>docker_logs</code></td><td>Last lines of a container log (200 by default, up to 5000).</td><td>No</td></tr>
+  <tr><td><code>docker_container_action</code></td><td>Start, stop, restart, pause, unpause, kill or remove a container.</td><td>Yes</td></tr>
+  <tr><td><code>list_hardening_profiles</code></td><td>Hardening profiles with every step's check and apply command.</td><td>No</td></tr>
+  <tr><td><code>hardening_status</code></td><td>A host's last known checklist, from the vault. No connection is made.</td><td>No</td></tr>
+  <tr><td><code>hardening_check</code></td><td>Runs a profile's check commands on a host and stores the results.</td><td>Yes</td></tr>
+  <tr><td><code>hardening_apply</code></td><td>Applies pending steps in order, re-checking each; stops at the first failure.</td><td>Yes</td></tr>
+  <tr><td><code>proxmox_list_resources</code></td><td>Nodes, VMs, containers and storage of a saved Proxmox server.</td><td>No</td></tr>
+  <tr><td><code>proxmox_guest_action</code></td><td>Start, shutdown, stop, reboot, suspend or resume a VM or container.</td><td>Yes</td></tr>
+  <tr><td><code>iac_list_files</code>, <code>iac_read_file</code></td><td>Files in the server's Terraform workspace.</td><td>No</td></tr>
+  <tr><td><code>iac_write_file</code></td><td>Creates or replaces a <code>.tf</code> or <code>.tfvars</code> file.</td><td>Yes</td></tr>
+  <tr><td><code>iac_run</code></td><td>Runs init, validate, fmt, plan, apply or destroy and waits for it. Apply and destroy need approval.</td><td>apply, destroy</td></tr>
 </table>
 <h3>Safety</h3>
 <ul>
   <li>The server listens on <code>127.0.0.1</code> only and every request needs the bearer token. Requests from web pages (with an <code>Origin</code> header) and unknown <code>Host</code> headers are refused.</li>
   <li>Passwords, keys and 2FA secrets are never returned to the agent. Termos logs in for it.</li>
-  <li>Before a command runs or a file is written, Termos shows a dialog with the host and the exact command. You can allow once, deny, or allow until the server stops. The approval setting can be turned off, with a warning.</li>
+  <li>Before a command runs, a file is written, or a container, VM, hardening profile or Terraform plan changes anything, Termos shows a dialog with the target and the exact command. You can allow once, deny, or allow until the server stops. The approval setting can be turned off, with a warning.</li>
   <li>Unknown host keys still show the normal trust dialog.</li>
   <li>The server stops when the vault locks or the app quits. <b>New token</b> invalidates every configured client.</li>
   <li><b>Recent activity</b> lists each call: time, tool, host and result.</li>

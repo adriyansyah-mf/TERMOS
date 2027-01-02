@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/adriyansyah-mf/TERMOS/security/advisories/new
+    about: Report it privately. Do not open a public issue for security problems.
+  - name: Documentation
+    url: https://adriyansyah-mf.github.io/TERMOS/docs/
+    about: Setup, features, the sync server and troubleshooting.

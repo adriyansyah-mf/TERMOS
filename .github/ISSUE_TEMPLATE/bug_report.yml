@@ -1,0 +1,126 @@
+name: Bug report
+description: Something in Termos does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Before you submit, remove passwords, private keys, tokens, hostnames and IP addresses from everything you paste.
+        Found a security problem? Do not open an issue: follow [SECURITY.md](https://github.com/adriyansyah-mf/TERMOS/blob/termos-native/SECURITY.md).
+
+  - type: input
+    id: version
+    attributes:
+      label: Termos version
+      description: Shown in Settings, or in the file name you installed.
+      placeholder: 0.7.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS (Apple silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version or distribution
+      placeholder: Windows 11 23H2, Ubuntu 24.04, macOS 15.2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed it
+      options:
+        - Windows installer (.exe)
+        - macOS disk image (.dmg)
+        - AppImage
+        - .deb package
+        - .rpm package
+        - Nix
+        - Built from source
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Terminal or SSH connection
+        - SFTP
+        - Port forwarding
+        - Hosts, groups or vault
+        - Keychain
+        - Snippets
+        - Proxmox VE
+        - Terraform / Infrastructure as Code
+        - Docker manager
+        - Server hardening
+        - Sync or teams
+        - Session sharing
+        - MCP server (AI agents)
+        - Self-hosted sync server
+        - Website or documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the exact error message if there was one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a host that uses a jump host
+        2. Open the SFTP panel
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: remote
+    attributes:
+      label: Remote side (if relevant)
+      description: Server OS, OpenSSH version, Proxmox version, Docker or Podman version, Terraform or OpenTofu version.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Terminal output or errors. Check it for secrets first.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed passwords, keys, tokens and hostnames from this report.
+          required: true
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
