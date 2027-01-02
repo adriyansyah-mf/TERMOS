@@ -90,6 +90,17 @@ jobs:
       - name: Crypto tests
         run: npm run test:crypto
 
+      - name: Infrastructure as Code tests
+        run: npm run test:iac
+
+      - name: Docker command tests
+        run: npm run test:docker
+
+      - name: Hardening tests
+        # Runs the baseline commands through sh, which Windows runners lack on PATH.
+        if: runner.os != 'Windows'
+        run: npm run test:hardening
+
       - name: Build app
         run: npx electron-vite build
 

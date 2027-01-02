@@ -14,8 +14,26 @@ import type {
   LocalEntry,
   RecordingInfo,
   SshKey,
-  VaultData
+  VaultData,
+  HardeningResult,
+  HardeningStepResult
 } from './types'
+import type { IacCommand, IacOutput, IacTool } from './iac'
+import type {
+  ContainerAction,
+  DockerContainer,
+  DockerImage,
+  DockerRunSpec,
+  DockerRuntime
+} from './docker'
+
+export interface HardeningProgress {
+  hostId: string
+  profileId: string
+  stepId: string
+  phase: 'check' | 'apply' | 'done'
+  result?: HardeningStepResult
+}
 
 export interface SyncStatus {
   connected: boolean
@@ -197,6 +215,19 @@ export interface TermosApi {
   serialPorts(): { path: string; label: string }[]
   sessionStats(sessionId: string): HostStats
   sessionContainers(sessionId: string): ContainerList
+  dockerDetect(sessionId: string): DockerRuntime[]
+  dockerContainers(
+    sessionId: string,
+    rt: DockerRuntime
+  ): { items: DockerContainer[]; error?: string }
+  dockerImages(sessionId: string, rt: DockerRuntime): { items: DockerImage[]; error?: string }
+  dockerAction(sessionId: string, rt: DockerRuntime, action: ContainerAction, ref: string): void
+  dockerLogs(sessionId: string, rt: DockerRuntime, ref: string, tail: number): string
+  dockerInspect(sessionId: string, rt: DockerRuntime, ref: string): string
+  dockerRemoveImage(sessionId: string, rt: DockerRuntime, ref: string): void
+  dockerPull(sessionId: string, rt: DockerRuntime, ref: string): string
+  /** Starts a detached container; returns its id. */
+  dockerRun(sessionId: string, rt: DockerRuntime, spec: DockerRunSpec): string
   recordStart(sessionId: string): string
   recordStop(sessionId: string): string | null
   recordingList(): RecordingInfo[]
@@ -289,6 +320,23 @@ export interface TermosApi {
     name?: string
   ): void
 
+  /** Runs the profile's checks on the host (read-only) and stores the results in the vault. */
+  hardeningCheck(hostId: string, profileId: string, stepIds?: string[]): HardeningResult
+  /** Applies the steps that do not pass yet, re-checking each; stops at the first failure. */
+  hardeningApply(hostId: string, profileId: string, stepIds?: string[]): HardeningResult
+  hardeningRunning(hostId: string): boolean
+
+  iacTool(refresh?: boolean): IacTool
+  iacFiles(serverId: string): string[]
+  iacRead(serverId: string, name: string): string
+  iacWrite(serverId: string, name: string, content: string): void
+  iacDelete(serverId: string, name: string): void
+  /** Starts a Terraform/OpenTofu command; output arrives as `iac:output` events. */
+  iacRun(serverId: string, cmd: IacCommand): void
+  iacCancel(serverId: string): void
+  iacState(serverId: string): { running: boolean; hasPlan: boolean }
+  iacOpenFolder(serverId: string): void
+
   mcpStatus(): McpStatus
   mcpStart(): McpStatus
   mcpStop(): McpStatus
@@ -315,6 +363,8 @@ export interface TermosEvents {
   'sync:status': SyncStatus
   'share:status': ShareInfo[]
   'mcp:status': McpStatus
+  'iac:output': IacOutput
+  'hardening:progress': HardeningProgress
 }
 
 export interface PreloadBridge {

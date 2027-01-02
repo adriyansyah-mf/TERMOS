@@ -156,7 +156,7 @@ async function sshBackend(
     startHostForwards(target, conn)
 
   return {
-    exec: (cmd) => execOn(conn.client, cmd),
+    exec: (cmd, timeoutMs) => execOn(conn.client, cmd, timeoutMs),
     write: (data) => stream.write(encode(data)),
     resize: (c, r) => stream.setWindow(r, c, 0, 0),
     close: () => {
@@ -238,12 +238,12 @@ function ptyBackend(
   }
 }
 
-function execLocal(command: string): Promise<string> {
+function execLocal(command: string, timeoutMs = 15_000): Promise<string> {
   return new Promise((resolve, reject) =>
     execFile(
       '/bin/sh',
       ['-c', command],
-      { timeout: 15_000, maxBuffer: 1_000_000 },
+      { timeout: timeoutMs, maxBuffer: 1_000_000 },
       (err, out, e) => (err && !out ? reject(err) : resolve(String(out) + String(e)))
     )
   )
@@ -471,7 +471,7 @@ async function connectHost(
       const b = ptyBackend(ctx, localShell(), [], cols, rows)
       if (afterConnect) b.write(afterConnect + '\r')
       // The monitor and container scripts are POSIX sh; Windows shells cannot run them.
-      if (process.platform !== 'win32') b.exec = (cmd) => execLocal(cmd)
+      if (process.platform !== 'win32') b.exec = (cmd, timeoutMs) => execLocal(cmd, timeoutMs)
       return b
     }
     case 'telnet':

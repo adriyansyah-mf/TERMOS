@@ -6,6 +6,7 @@ import { api, errMsg } from '../api'
 import { useT, fmt } from '../i18n'
 import { useStore } from '../store'
 import { Field, Modal } from '../components/ui'
+import { IacPanel } from './IacPanel'
 import { confirmDialog, formatBytes, promptDialog, promptOne } from '../lib'
 
 const S = {
@@ -1069,6 +1070,7 @@ export function ProxmoxView(): React.JSX.Element {
   const servers = useStore((s) => s.data?.proxmox ?? [])
   const [active, setActive] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
+  const [tab, setTab] = useState<'guests' | 'iac'>('guests')
   const server = servers.find((s) => s.id === active) ?? servers[0]
 
   return (
@@ -1090,8 +1092,32 @@ export function ProxmoxView(): React.JSX.Element {
           Server baru
         </button>
       </div>
+      {server && (
+        <div className="row" style={{ marginBottom: 14 }} role="tablist">
+          <button
+            role="tab"
+            aria-selected={tab === 'guests'}
+            className={'btn sm' + (tab === 'guests' ? ' on' : '')}
+            onClick={() => setTab('guests')}
+          >
+            VM / CT
+          </button>
+          <button
+            role="tab"
+            aria-selected={tab === 'iac'}
+            className={'btn sm' + (tab === 'iac' ? ' on' : '')}
+            onClick={() => setTab('iac')}
+          >
+            Infrastructure as Code
+          </button>
+        </div>
+      )}
       {server ? (
-        <ServerTree key={server.id} server={server} />
+        tab === 'iac' ? (
+          <IacPanel key={server.id} server={server} />
+        ) : (
+          <ServerTree key={server.id} server={server} />
+        )
       ) : (
         <div className="empty">
           <p>

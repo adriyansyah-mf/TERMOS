@@ -18,6 +18,9 @@ import { vault } from './vault'
 import { getLanguage, tr } from './i18n'
 import { loadLanguage, persistLanguage } from './prefs'
 import { mcp } from './mcp'
+import * as iac from './terraform'
+import * as docker from './docker'
+import * as hardening from './hardening'
 
 const S = {
   id: {
@@ -147,11 +150,21 @@ const handlers: Handlers = {
     sharing.stop(id)
     sessions.close(id)
     forgetStats(id)
+    docker.forgetDocker(id)
   },
   sessionAnswer: (rid, v) => sessions.answer(rid, v),
   serialPorts: () => listSerialPorts(),
   sessionStats: (id) => hostStats(id),
   sessionContainers: (id) => listContainers(id),
+  dockerDetect: (id) => docker.detectRuntimes(id),
+  dockerContainers: (id, rt) => docker.containers(id, rt),
+  dockerImages: (id, rt) => docker.images(id, rt),
+  dockerAction: (id, rt, act, ref) => docker.action(id, rt, act, ref),
+  dockerLogs: (id, rt, ref, tail) => docker.logs(id, rt, ref, tail),
+  dockerInspect: (id, rt, ref) => docker.inspect(id, rt, ref),
+  dockerRemoveImage: (id, rt, ref) => docker.removeImage(id, rt, ref),
+  dockerPull: (id, rt, ref) => docker.pull(id, rt, ref),
+  dockerRun: (id, rt, spec) => docker.runContainer(id, rt, spec),
   recordStart: (id) => sessions.startRecording(id),
   recordStop: (id) => sessions.stopRecording(id),
   recordingList: () => listRecordings(),
@@ -243,6 +256,26 @@ const handlers: Handlers = {
     void shell.openExternal(pve(id).consoleUrl(node, type, vmid, name))
   },
 
+  hardeningCheck: (host, profile, steps) => hardening.check(host, profile, steps),
+  hardeningApply: (host, profile, steps) => hardening.apply(host, profile, steps),
+  hardeningRunning: (host) => hardening.isRunning(host),
+
+  iacTool: (refresh) => iac.detect(!!refresh),
+  iacFiles: (id) => iac.listFiles(id),
+  iacRead: (id, name) => iac.readFile(id, name),
+  iacWrite: (id, name, content) => iac.writeFile(id, name, content),
+  iacDelete: (id, name) => iac.deleteFile(id, name),
+  iacRun: async (id, cmd) => {
+    const s = vault.find<ProxmoxServer>('proxmox', id)
+    if (!s) throw new Error(tr(S).pveNotFound)
+    await iac.run(s, cmd)
+  },
+  iacCancel: (id) => iac.cancel(id),
+  iacState: (id) => ({ running: iac.isRunning(id), hasPlan: iac.hasPlan(id) }),
+  iacOpenFolder: (id) => {
+    void shell.openPath(iac.workspace(id))
+  },
+
   mcpStatus: () => mcp.status(),
   mcpStart: () => mcp.start(),
   mcpStop: () => mcp.stop(),
@@ -304,6 +337,8 @@ export function registerIpc(window: BrowserWindow): void {
   sharing.on('status', (s) => emit('share:status', s))
   sftpManager.onProgress = (p) => emit('sftp:progress', p)
   mcp.on('status', (s) => emit('mcp:status', s))
+  iac.iacEvents.on('output', (o) => emit('iac:output', o))
+  hardening.hardeningEvents.on('progress', (p) => emit('hardening:progress', p))
   mcp.version = app.getVersion()
   mcp.confirmer = async (q) => {
     if (!win || win.isDestroyed()) return 'deny'
@@ -341,6 +376,7 @@ function activity(): void {
 function lockNow(): void {
   if (!vault.isUnlocked()) return
   mcp.stop()
+  iac.cancelAll()
   sync.stop()
   sharing.stopAll()
   sessions.closeAll()
@@ -364,6 +400,7 @@ function startAutoLock(): void {
 
 export function shutdown(): void {
   mcp.stop()
+  iac.cancelAll()
   sync.stop()
   sharing.stopAll()
   sessions.closeAll()

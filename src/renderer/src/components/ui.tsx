@@ -18,6 +18,8 @@ export function Modal(props: {
   children: ReactNode
   footer?: ReactNode
   wide?: boolean
+  /** Large work surface (container manager, logs). */
+  xl?: boolean
   onClose?: () => void
 }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null)
@@ -42,7 +44,7 @@ export function Modal(props: {
         ref={box}
         role="dialog"
         aria-modal="true"
-        className={'modal' + (props.wide ? ' wide' : '')}
+        className={'modal' + (props.xl ? ' xl' : props.wide ? ' wide' : '')}
       >
         <div className="modal-head">{props.title}</div>
         <div className="modal-body">{props.children}</div>

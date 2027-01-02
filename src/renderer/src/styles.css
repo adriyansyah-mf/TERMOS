@@ -519,6 +519,10 @@ button {
 .modal.wide {
   width: min(760px, calc(100vw - 40px));
 }
+.modal.xl {
+  width: min(1180px, calc(100vw - 40px));
+  height: calc(100vh - 60px);
+}
 .modal-head {
   padding: 14px 18px 4px;
   font-size: 15px;
@@ -802,6 +806,62 @@ button {
 .pve-node .table tr.template td {
   color: var(--text-3);
 }
+/* ── proxmox infrastructure as code ────────────────── */
+
+.iac-bar {
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.iac-editor {
+  display: flex;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  height: 340px;
+}
+.iac-gutter,
+.iac-text {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.iac-gutter {
+  width: 44px;
+  flex: none;
+  overflow: hidden;
+  text-align: right;
+  padding-right: 8px;
+  color: var(--text-3);
+  background: var(--bg-2);
+  border-right: 1px solid var(--line);
+  user-select: none;
+}
+.iac-text {
+  flex: 1;
+  min-width: 0;
+  padding-left: 10px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: auto;
+  white-space: pre;
+  color: var(--text);
+  background: transparent;
+}
+.iac-out {
+  margin: 0;
+  height: 220px;
+  overflow: auto;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  user-select: text;
+}
 table.simple {
   width: 100%;
   border-collapse: collapse;
@@ -1079,6 +1139,76 @@ kbd {
   gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
+}
+/* ── hardening ───────────────────────────────────────── */
+
+.hd-editor {
+  max-width: 900px;
+}
+.hd-step-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.hd-checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hd-checklist li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.hd-checklist li:last-child {
+  border-bottom: 0;
+}
+.hd-cmd {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  user-select: text;
+}
+
+/* ── docker manager ─────────────────────────────────── */
+
+.dk-table td {
+  vertical-align: top;
+}
+.dk-table .actions {
+  white-space: normal;
+  text-align: right;
+}
+.dk-table .actions .btn {
+  margin: 0 0 4px 4px;
+}
+.dk-ports {
+  white-space: pre;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dk-log {
+  margin: 0;
+  height: calc(100vh - 220px);
+  overflow: auto;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  user-select: text;
 }
 .player {
   height: 60vh;

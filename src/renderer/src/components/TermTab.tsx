@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { DockerRuntime } from '../../../shared/docker'
+import { api } from '../api'
+import { DockerManager } from './DockerManager'
 import type { PaneLayout } from '../../../shared/types'
 import { fmt, useT } from '../i18n'
 import { promptOne, resolveSnippet } from '../lib'
@@ -25,6 +28,7 @@ const S = {
     openInNewPane: 'Buka di panel baru',
     monitorHint: 'Monitor CPU, RAM, disk, dan jaringan host',
     containersHint: 'Daftar container docker/podman dan pod kubectl di host',
+    dockerHint: 'Kelola container dan image %s di host ini',
     containers: 'Container',
     recHint: 'Rekam sesi ke file asciinema (.cast)',
     recStopHint: 'Hentikan rekaman',
@@ -51,6 +55,7 @@ const S = {
     openInNewPane: 'Open in a new pane',
     monitorHint: 'Monitor the host CPU, memory, disk and network',
     containersHint: 'List docker/podman containers and kubectl pods on the host',
+    dockerHint: 'Manage %s containers and images on this host',
     containers: 'Containers',
     recHint: 'Record the session to an asciinema file (.cast)',
     recStopHint: 'Stop recording',
@@ -95,6 +100,23 @@ export function TermTab({ tab, visible }: { tab: Tab; visible: boolean }): React
 
   const focusedPane = tab.panes[tab.focused] ?? tab.panes[0]
   const focusedHost = hosts.find((h) => h.id === focusedPane?.hostId)
+  const [docker, setDocker] = useState<{ sid: string; rts: DockerRuntime[] } | null>(null)
+  const [managing, setManaging] = useState(false)
+  const focusedSid = focusedPane?.sessionId
+  const focusedUp = focusedPane?.status === 'connected'
+  // Detected once per session (cached in main); the Docker button appears only where it exists.
+  useEffect(() => {
+    if (!focusedSid || !focusedUp) return
+    let live = true
+    api
+      .dockerDetect(focusedSid)
+      .then((rts) => live && setDocker({ sid: focusedSid, rts }))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [focusedSid, focusedUp])
+  const dockerRts = docker && docker.sid === focusedSid ? docker.rts : []
   const sftpAvailable = focusedHost && focusedHost.protocol === 'ssh'
   const n = tab.panes.length
   const layout = tab.layout ?? 'grid'
@@ -163,6 +185,16 @@ export function TermTab({ tab, visible }: { tab: Tab; visible: boolean }): React
         >
           {t.containers}
         </button>
+        {dockerRts.length > 0 && (
+          <button
+            className={'btn sm' + (managing ? ' on' : '')}
+            aria-pressed={managing}
+            onClick={() => setManaging(true)}
+            title={fmt(t.dockerHint, dockerRts.join(' / '))}
+          >
+            {dockerRts[0] === 'docker' ? 'Docker' : 'Podman'}
+          </button>
+        )}
         <button
           className={'btn sm' + (focusedPane?.recording ? ' rec-on' : '')}
           aria-pressed={!!focusedPane?.recording}
@@ -287,6 +319,15 @@ export function TermTab({ tab, visible }: { tab: Tab; visible: boolean }): React
             key={focusedPane.sessionId}
             pane={focusedPane}
             onClose={() => toggleSide(tab.id, 'stats')}
+          />
+        )}
+        {managing && focusedPane && dockerRts.length > 0 && (
+          <DockerManager
+            key={focusedPane.sessionId}
+            tabId={tab.id}
+            pane={focusedPane}
+            runtimes={dockerRts}
+            onClose={() => setManaging(false)}
           />
         )}
         {tab.side === 'containers' && focusedPane && (

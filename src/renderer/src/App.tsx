@@ -15,6 +15,7 @@ import { KeychainView } from './views/KeychainView'
 import { SnippetsView } from './views/SnippetsView'
 import { ForwardsView } from './views/ForwardsView'
 import { ProxmoxView } from './views/ProxmoxView'
+import { HardeningView } from './views/HardeningView'
 import { HistoryView, KnownHostsView, SettingsView } from './views/SmallViews'
 import { SyncView } from './views/SyncView'
 
@@ -25,6 +26,7 @@ const S = {
     snippets: 'Snippets',
     forwards: 'Port forwarding',
     proxmox: 'Proxmox',
+    hardening: 'Hardening',
     knownHosts: 'Known hosts',
     history: 'Riwayat',
     sync: 'Sync & tim',
@@ -44,6 +46,7 @@ const S = {
     snippets: 'Snippets',
     forwards: 'Port forwarding',
     proxmox: 'Proxmox',
+    hardening: 'Hardening',
     knownHosts: 'Known hosts',
     history: 'History',
     sync: 'Sync & teams',
@@ -58,6 +61,9 @@ const S = {
     quickConnect: 'Quick connect'
   }
 }
+
+// Views without a Ctrl+digit shortcut, listed after the numbered ones.
+const EXTRA_NAV: View[] = ['hardening']
 
 // Order matters: Ctrl+1..9 follows this list.
 const NAV: View[] = [
@@ -82,6 +88,8 @@ function CurrentView({ view }: { view: View }): React.JSX.Element {
       return <ForwardsView />
     case 'proxmox':
       return <ProxmoxView />
+    case 'hardening':
+      return <HardeningView />
     case 'knownHosts':
       return <KnownHostsView />
     case 'history':
@@ -128,6 +136,12 @@ const ICONS: Record<View, React.JSX.Element> = {
       <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1" />
     </svg>
   ),
+  hardening: (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 3l7 3v5.5c0 4.6-3 7.7-7 9.5-4-1.8-7-4.9-7-9.5V6z" />
+      <path d="M9 9.5h6M9 13h6M9 16.5h3.5" />
+    </svg>
+  ),
   knownHosts: (
     <svg viewBox="0 0 24 24" aria-hidden>
       <path d="M12 3l7 3v5.5c0 4.6-3 7.7-7 9.5-4-1.8-7-4.9-7-9.5V6z" />
@@ -154,7 +168,7 @@ const ICONS: Record<View, React.JSX.Element> = {
   )
 }
 
-function NavButton({ item, index }: { item: View; index: number }): React.JSX.Element {
+function NavButton({ item, index }: { item: View; index?: number }): React.JSX.Element {
   const t = useT(S)
   const active = useStore((s) => s.activeTab === null && s.view === item)
   const icon = React.cloneElement(ICONS[item], {
@@ -176,7 +190,7 @@ function NavButton({ item, index }: { item: View; index: number }): React.JSX.El
         {icon}
         {t[item]}
       </span>
-      <kbd>Ctrl {index + 1}</kbd>
+      {index !== undefined && <kbd>Ctrl {index + 1}</kbd>}
     </button>
   )
 }
@@ -255,6 +269,9 @@ function Workspace(): React.JSX.Element {
         </button>
         {NAV.slice(0, -1).map((n, i) => (
           <NavButton key={n} item={n} index={i} />
+        ))}
+        {EXTRA_NAV.map((n) => (
+          <NavButton key={n} item={n} />
         ))}
         <div className="nav-spacer" />
         <NavButton item={NAV[NAV.length - 1]} index={NAV.length - 1} />

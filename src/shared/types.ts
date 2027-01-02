@@ -171,6 +171,44 @@ export interface Snippet extends Entity {
   packageId?: string
 }
 
+/** One item of a hardening checklist. `check` exits 0 when the step is already in place. */
+export interface HardeningStep {
+  id: string
+  title: string
+  description?: string
+  /** Shell command; exit code 0 means done. */
+  check: string
+  /** Shell command that puts the step in place; empty means the step is check-only. */
+  apply?: string
+  /** Run through sudo when the login user is not root. */
+  root?: boolean
+}
+
+export interface HardeningProfile extends Entity {
+  label: string
+  description?: string
+  steps: HardeningStep[]
+}
+
+export type HardeningState = 'pass' | 'fail' | 'error' | 'manual'
+
+export interface HardeningStepResult {
+  state: HardeningState
+  at: number
+  /** Last lines of the check or apply output. */
+  output?: string
+  /** Set when Termos applied the step itself. */
+  appliedAt?: number
+}
+
+/** Last known checklist state of one host against one profile. */
+export interface HardeningResult extends Entity {
+  hostId: string
+  profileId: string
+  checkedAt?: number
+  steps: Record<string, HardeningStepResult>
+}
+
 export interface SnippetPackage extends Entity {
   label: string
 }
@@ -286,6 +324,8 @@ export interface VaultData {
   snippetPackages: SnippetPackage[]
   workspaces: Workspace[]
   proxmox: ProxmoxServer[]
+  hardeningProfiles: HardeningProfile[]
+  hardeningResults: HardeningResult[]
   history: HistoryEntry[]
   teams: TeamVault[]
   settings: Settings
@@ -309,7 +349,9 @@ export const SYNCED_COLLECTIONS: CollectionName[] = [
   'snippets',
   'snippetPackages',
   'workspaces',
-  'proxmox'
+  'proxmox',
+  'hardeningProfiles',
+  'hardeningResults'
 ]
 
 export const COLLECTIONS: CollectionName[] = [
@@ -324,6 +366,8 @@ export const COLLECTIONS: CollectionName[] = [
   'snippetPackages',
   'workspaces',
   'proxmox',
+  'hardeningProfiles',
+  'hardeningResults',
   'history'
 ]
 
@@ -358,6 +402,8 @@ export function emptyVault(): VaultData {
     snippetPackages: [],
     workspaces: [],
     proxmox: [],
+    hardeningProfiles: [],
+    hardeningResults: [],
     history: [],
     teams: [],
     syncState: {},

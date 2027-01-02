@@ -13,7 +13,7 @@ export interface Backend {
   resize(cols: number, rows: number): void
   close(): void
   /** Run a one-off command next to the shell (monitor, container list). */
-  exec?(command: string): Promise<string>
+  exec?(command: string, timeoutMs?: number): Promise<string>
 }
 
 /** An asciinema v2 recording in progress. */
@@ -149,10 +149,10 @@ class SessionManager {
     if (s.rec) recordEvent(s.rec, 'r', `${cols}x${rows}`)
   }
 
-  exec(id: string, command: string): Promise<string> {
+  exec(id: string, command: string, timeoutMs?: number): Promise<string> {
     const b = this.sessions.get(id)?.backend
     if (!b?.exec) return Promise.reject(new Error('unsupported'))
-    return b.exec(command)
+    return b.exec(command, timeoutMs)
   }
 
   /** Start an asciinema v2 recording of the session's output. Returns the file path. */

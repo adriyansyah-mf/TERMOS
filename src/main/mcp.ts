@@ -4,7 +4,22 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { SFTPWrapper, Stats } from 'ssh2'
 import type { McpCall, McpStatus } from '../shared/api'
 import { fillSnippet, snippetVars } from '../shared/snippetVars'
-import { DEFAULT_SETTINGS, type Group, type Host, type Snippet } from '../shared/types'
+import {
+  DEFAULT_SETTINGS,
+  type Group,
+  type HardeningProfile,
+  type HardeningResult,
+  type Host,
+  type ProxmoxServer,
+  type Snippet
+} from '../shared/types'
+import { ACTIONS, isRuntime, type ContainerAction, type DockerRuntime } from '../shared/docker'
+import type { IacCommand } from '../shared/iac'
+import * as docker from './docker'
+import * as hardening from './hardening'
+import { proxmoxClient, type GuestAction, type GuestType } from './proxmox'
+import * as iac from './terraform'
+import { execOn } from './sessions/backends'
 import { fmt, tr } from './i18n'
 import { connectSsh, resolveHost, type SshConnection } from './ssh/connect'
 import { sessions } from './sessions/manager'
@@ -37,7 +52,17 @@ const S = {
     askWrite: 'Izinkan agent AI menulis file ini di %s?',
     allow: 'Izinkan',
     deny: 'Tolak',
-    trust: 'Jangan tanya lagi sampai server MCP dihentikan'
+    trust: 'Jangan tanya lagi sampai server MCP dihentikan',
+    askChangeTitle: 'AI ingin mengubah sesuatu',
+    askDocker: 'Izinkan agent AI mengubah container di %s?',
+    askHarden: 'Izinkan agent AI menjalankan hardening "%s" di %s?',
+    askPve: 'Izinkan agent AI mengubah VM/CT di Proxmox %s?',
+    askIac: 'Izinkan agent AI menjalankan Terraform untuk %s?',
+    askIacWrite: 'Izinkan agent AI menulis file Terraform untuk %s?',
+    noDocker: 'Docker atau Podman tidak ditemukan di %s',
+    noProfile: 'Profil hardening "%s" tidak ditemukan. Panggil list_hardening_profiles.',
+    noServer: 'Server Proxmox "%s" tidak ditemukan. Server yang ada: %s',
+    pickServer: 'Ada beberapa server Proxmox; isi "server" dengan salah satu: %s'
   },
   en: {
     portInUse: 'Port %s is already used by another app. Change the MCP port in Settings.',
@@ -58,7 +83,17 @@ const S = {
     askWrite: 'Allow the AI agent to write this file on %s?',
     allow: 'Allow',
     deny: 'Deny',
-    trust: "Don't ask again until the MCP server is stopped"
+    trust: "Don't ask again until the MCP server is stopped",
+    askChangeTitle: 'AI wants to change something',
+    askDocker: 'Allow the AI agent to change a container on %s?',
+    askHarden: 'Allow the AI agent to run hardening "%s" on %s?',
+    askPve: 'Allow the AI agent to change a VM/CT on Proxmox %s?',
+    askIac: 'Allow the AI agent to run Terraform for %s?',
+    askIacWrite: 'Allow the AI agent to write a Terraform file for %s?',
+    noDocker: 'Docker or Podman was not found on %s',
+    noProfile: 'Hardening profile "%s" not found. Call list_hardening_profiles.',
+    noServer: 'Proxmox server "%s" not found. Available: %s',
+    pickServer: 'Several Proxmox servers exist; set "server" to one of: %s'
   }
 }
 
@@ -168,6 +203,36 @@ function findHost(ref: string): Host {
   if (matches.length > 1)
     throw new ToolError(fmt(tr(S).ambiguous, ref, matches.map((h) => h.id).join(', ')))
   throw new ToolError(fmt(tr(S).noHost, ref))
+}
+
+function findProfile(ref: string): HardeningProfile {
+  const all = vault.list<HardeningProfile>('hardeningProfiles')
+  const p = all.find((x) => x.id === ref) ?? all.find((x) => x.label === ref)
+  if (!p) throw new ToolError(fmt(tr(S).noProfile, ref))
+  return p
+}
+
+function findServer(ref: string | undefined): ProxmoxServer {
+  const all = vault.list<ProxmoxServer>('proxmox')
+  const names = all.map((s) => `${s.label} (${s.id})`).join(', ') || '-'
+  if (!ref) {
+    if (all.length === 1) return all[0]
+    throw new ToolError(fmt(tr(S).pickServer, names))
+  }
+  const s = all.find((x) => x.id === ref) ?? all.find((x) => x.label === ref)
+  if (!s) throw new ToolError(fmt(tr(S).noServer, ref, names))
+  return s
+}
+
+const HOST_ARG = { type: 'string', description: 'Host id from list_hosts (or its exact label).' }
+const SERVER_ARG = {
+  type: 'string',
+  description: 'Proxmox server id or label; may be omitted when only one is saved.'
+}
+const RUNTIME_ARG = {
+  type: 'string',
+  enum: ['docker', 'podman'],
+  description: 'Container runtime (default: the first one found on the host).'
 }
 
 function groupPath(groupId: string | undefined, groups: Group[]): string {
@@ -779,8 +844,423 @@ class McpServer extends EventEmitter {
           return `Wrote ${bytes} bytes to ${path}`
         })
       }
+    },
+
+    // ── docker / podman ──────────────────────────────────────────────────────
+    {
+      name: 'docker_list_containers',
+      description:
+        'List Docker or Podman containers on a saved host (running and stopped) with image, ' +
+        'status, ports and, for running ones, CPU and memory use.',
+      inputSchema: {
+        type: 'object',
+        properties: { host: HOST_ARG, runtime: RUNTIME_ARG },
+        required: ['host'],
+        additionalProperties: false
+      },
+      annotations: { title: 'List containers', readOnlyHint: true, openWorldHint: true },
+      run: (args, call) =>
+        this.withHost(str(args, 'host')!, async (p, host) => {
+          call.host = host.label
+          const rt = await this.runtime(p, host, args)
+          const r = await docker.containers(this.exec(p), rt)
+          return JSON.stringify({ runtime: rt, ...r }, null, 2)
+        })
+    },
+    {
+      name: 'docker_container_action',
+      description:
+        'Start, stop, restart, pause, unpause, kill or remove (rm -f) a container on a saved ' +
+        'host. The user may have to approve it in Termos first.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: HOST_ARG,
+          container: { type: 'string', description: 'Container id or name.' },
+          action: { type: 'string', enum: ACTIONS },
+          runtime: RUNTIME_ARG
+        },
+        required: ['host', 'container', 'action'],
+        additionalProperties: false
+      },
+      annotations: {
+        title: 'Container action',
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true
+      },
+      run: (args, call) => {
+        const action = str(args, 'action')! as ContainerAction
+        if (!ACTIONS.includes(action)) throw new ToolError(`Unknown action: ${action}`)
+        const ref = str(args, 'container')!
+        return this.withHost(str(args, 'host')!, async (p, host) => {
+          call.host = host.label
+          const rt = await this.runtime(p, host, args)
+          call.detail = `${rt} ${action} ${ref}`
+          const t = tr(S)
+          await this.approve(t.askChangeTitle, fmt(t.askDocker, host.label), call.detail)
+          await docker.action(this.exec(p), rt, action, ref)
+          return `${call.detail}: ok`
+        })
+      }
+    },
+    {
+      name: 'docker_logs',
+      description: 'Read the last lines of a container log on a saved host, with timestamps.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: HOST_ARG,
+          container: { type: 'string', description: 'Container id or name.' },
+          tail: {
+            type: 'integer',
+            minimum: 10,
+            maximum: 5000,
+            description: 'Lines (default 200).'
+          },
+          runtime: RUNTIME_ARG
+        },
+        required: ['host', 'container'],
+        additionalProperties: false
+      },
+      annotations: { title: 'Container logs', readOnlyHint: true, openWorldHint: true },
+      run: (args, call) =>
+        this.withHost(str(args, 'host')!, async (p, host) => {
+          call.host = host.label
+          const ref = str(args, 'container')!
+          call.detail = ref
+          const rt = await this.runtime(p, host, args)
+          const text = await docker.logs(this.exec(p), rt, ref, int(args, 'tail', 200, 10, 5000))
+          return text.length > MAX_OUTPUT ? text.slice(-MAX_OUTPUT) : text
+        })
+    },
+
+    // ── hardening ────────────────────────────────────────────────────────────
+    {
+      name: 'list_hardening_profiles',
+      description:
+        'List the server hardening checklists saved in Termos, with each step: id, title, ' +
+        'check command (exit 0 = done), apply command, and whether it runs as root.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      annotations: { title: 'List hardening profiles', readOnlyHint: true, openWorldHint: false },
+      run: async () =>
+        JSON.stringify(
+          vault.list<HardeningProfile>('hardeningProfiles').map((p) => ({
+            id: p.id,
+            label: p.label,
+            description: p.description,
+            steps: p.steps
+          })),
+          null,
+          2
+        )
+    },
+    {
+      name: 'hardening_status',
+      description:
+        'The last known hardening checklist of a host, from the vault (no connection is ' +
+        'made): for each step pass, fail, error or manual, when it was checked, and output.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: HOST_ARG,
+          profile: { type: 'string', description: 'Profile id or label (default: all).' }
+        },
+        required: ['host'],
+        additionalProperties: false
+      },
+      annotations: { title: 'Hardening status', readOnlyHint: true, openWorldHint: false },
+      run: async (args, call) => {
+        const host = findHost(str(args, 'host')!)
+        call.host = host.label
+        const ref = str(args, 'profile', false)
+        const profiles = ref
+          ? [findProfile(ref)]
+          : vault.list<HardeningProfile>('hardeningProfiles')
+        const results = vault.list<HardeningResult>('hardeningResults')
+        return JSON.stringify(
+          profiles.map((p) => {
+            const r = results.find((x) => x.hostId === host.id && x.profileId === p.id)
+            return {
+              profile: p.label,
+              profileId: p.id,
+              checkedAt: r?.checkedAt ? new Date(r.checkedAt).toISOString() : null,
+              steps: p.steps.map((s) => ({
+                id: s.id,
+                title: s.title,
+                state: r?.steps[s.id]?.state ?? 'unknown',
+                output: r?.steps[s.id]?.output
+              }))
+            }
+          }),
+          null,
+          2
+        )
+      }
+    },
+    {
+      name: 'hardening_check',
+      description:
+        "Run a hardening profile's check commands on a saved host and store the results. " +
+        'Checks are meant to change nothing, but they are user-written shell commands (some ' +
+        'through sudo), so the user may have to approve them in Termos first.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: HOST_ARG,
+          profile: { type: 'string', description: 'Profile id or label.' }
+        },
+        required: ['host', 'profile'],
+        additionalProperties: false
+      },
+      annotations: { title: 'Hardening check', readOnlyHint: false, openWorldHint: true },
+      run: async (args, call) => {
+        const host = findHost(str(args, 'host')!)
+        const profile = findProfile(str(args, 'profile')!)
+        call.host = host.label
+        call.detail = `check ${profile.label}`
+        const t = tr(S)
+        await this.approve(
+          t.askChangeTitle,
+          fmt(t.askHarden, profile.label, host.label),
+          profile.steps.map((s) => `${s.title}\n  ${s.check}`).join('\n')
+        )
+        return summarize(profile, await hardening.check(host.id, profile.id))
+      }
+    },
+    {
+      name: 'hardening_apply',
+      description:
+        'Apply a hardening profile on a saved host: for each step that does not pass yet, run ' +
+        'its apply command and check again. Stops at the first step that still fails. Can ' +
+        'change SSH and firewall settings. The user may have to approve it in Termos first.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          host: HOST_ARG,
+          profile: { type: 'string', description: 'Profile id or label.' },
+          steps: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Only these step ids (default: every step).'
+          }
+        },
+        required: ['host', 'profile'],
+        additionalProperties: false
+      },
+      annotations: {
+        title: 'Hardening apply',
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true
+      },
+      run: async (args, call) => {
+        const host = findHost(str(args, 'host')!)
+        const profile = findProfile(str(args, 'profile')!)
+        const ids = Array.isArray(args.steps)
+          ? args.steps.filter((x): x is string => typeof x === 'string')
+          : undefined
+        const steps = profile.steps.filter((s) => !ids || ids.includes(s.id))
+        call.host = host.label
+        call.detail = `apply ${profile.label}`
+        const t = tr(S)
+        await this.approve(
+          t.askChangeTitle,
+          fmt(t.askHarden, profile.label, host.label),
+          steps.map((s) => `${s.title}\n${s.apply || '(check only)'}`).join('\n\n')
+        )
+        return summarize(profile, await hardening.apply(host.id, profile.id, ids))
+      }
+    },
+
+    // ── proxmox & infrastructure as code ───────────────────────────────────────
+    {
+      name: 'proxmox_list_resources',
+      description:
+        'List nodes, VMs, containers and storage of a Proxmox server saved in Termos, with ' +
+        'status, CPU, memory, disk and tags.',
+      inputSchema: {
+        type: 'object',
+        properties: { server: SERVER_ARG },
+        additionalProperties: false
+      },
+      annotations: { title: 'Proxmox resources', readOnlyHint: true, openWorldHint: true },
+      run: async (args, call) => {
+        const s = findServer(str(args, 'server', false))
+        call.host = s.label
+        return JSON.stringify(await proxmoxClient(s).resources(), null, 2)
+      }
+    },
+    {
+      name: 'proxmox_guest_action',
+      description:
+        'Start, shutdown, stop (force), reboot, suspend or resume a Proxmox VM (qemu) or ' +
+        'container (lxc). The user may have to approve it in Termos first.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          server: SERVER_ARG,
+          node: { type: 'string' },
+          type: { type: 'string', enum: ['qemu', 'lxc'] },
+          vmid: { type: 'integer', minimum: 100 },
+          action: {
+            type: 'string',
+            enum: ['start', 'shutdown', 'stop', 'reboot', 'suspend', 'resume']
+          }
+        },
+        required: ['node', 'type', 'vmid', 'action'],
+        additionalProperties: false
+      },
+      annotations: {
+        title: 'Proxmox guest action',
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true
+      },
+      run: async (args, call) => {
+        const s = findServer(str(args, 'server', false))
+        const type = str(args, 'type')! as GuestType
+        const action = str(args, 'action')! as GuestAction
+        if (!['qemu', 'lxc'].includes(type)) throw new ToolError('type must be qemu or lxc')
+        if (!['start', 'shutdown', 'stop', 'reboot', 'suspend', 'resume'].includes(action))
+          throw new ToolError(`Unknown action: ${action}`)
+        const vmid = int(args, 'vmid', 0, 100, 999_999_999)
+        const node = str(args, 'node')!
+        call.host = s.label
+        call.detail = `${action} ${type} ${vmid} on ${node}`
+        const t = tr(S)
+        await this.approve(t.askChangeTitle, fmt(t.askPve, s.label), call.detail)
+        const upid = await proxmoxClient(s).guestAction(node, type, vmid, action)
+        return `Sent: ${call.detail} (task ${upid})`
+      }
+    },
+    {
+      name: 'iac_list_files',
+      description:
+        "List the Terraform/OpenTofu files in a Proxmox server's workspace in Termos. The " +
+        'bpg/proxmox provider is preconfigured; credentials come from Termos.',
+      inputSchema: {
+        type: 'object',
+        properties: { server: SERVER_ARG },
+        additionalProperties: false
+      },
+      annotations: { title: 'List IaC files', readOnlyHint: true, openWorldHint: false },
+      run: async (args) => JSON.stringify(iac.listFiles(findServer(str(args, 'server', false)).id))
+    },
+    {
+      name: 'iac_read_file',
+      description: 'Read a .tf or .tfvars file from the Proxmox IaC workspace.',
+      inputSchema: {
+        type: 'object',
+        properties: { server: SERVER_ARG, name: { type: 'string', description: 'e.g. main.tf' } },
+        required: ['name'],
+        additionalProperties: false
+      },
+      annotations: { title: 'Read IaC file', readOnlyHint: true, openWorldHint: false },
+      run: async (args) =>
+        iac.readFile(findServer(str(args, 'server', false)).id, str(args, 'name')!)
+    },
+    {
+      name: 'iac_write_file',
+      description:
+        'Create or replace a .tf or .tfvars file in the Proxmox IaC workspace. Discards the ' +
+        'saved plan. The user may have to approve it in Termos first.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          server: SERVER_ARG,
+          name: { type: 'string', description: 'Flat file name ending in .tf or .tfvars.' },
+          content: { type: 'string' }
+        },
+        required: ['name', 'content'],
+        additionalProperties: false
+      },
+      annotations: {
+        title: 'Write IaC file',
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: false
+      },
+      run: async (args, call) => {
+        const s = findServer(str(args, 'server', false))
+        const name = str(args, 'name')!
+        if (typeof args.content !== 'string') throw new ToolError(fmt(tr(S).missingArg, 'content'))
+        call.host = s.label
+        call.detail = name
+        const t = tr(S)
+        const c = args.content
+        await this.approve(
+          t.askWriteTitle,
+          fmt(t.askIacWrite, s.label),
+          `${name}\n\n${c.length > 1200 ? c.slice(0, 1200) + '\n…' : c}`
+        )
+        iac.writeFile(s.id, name, c)
+        return `Wrote ${Buffer.byteLength(c)} bytes to ${name}`
+      }
+    },
+    {
+      name: 'iac_run',
+      description:
+        'Run terraform (or tofu) in the Proxmox IaC workspace and wait for it: init, ' +
+        'validate, fmt, plan (saves the plan), apply (applies the saved plan; run plan ' +
+        'first) or destroy. apply and destroy need the user to approve them in Termos.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          server: SERVER_ARG,
+          command: {
+            type: 'string',
+            enum: ['init', 'validate', 'fmt', 'plan', 'apply', 'destroy']
+          }
+        },
+        required: ['command'],
+        additionalProperties: false
+      },
+      annotations: {
+        title: 'Run Terraform',
+        readOnlyHint: false,
+        destructiveHint: true,
+        openWorldHint: true
+      },
+      run: async (args, call) => {
+        const s = findServer(str(args, 'server', false))
+        const cmd = str(args, 'command')! as IacCommand
+        if (!['init', 'validate', 'fmt', 'plan', 'apply', 'destroy'].includes(cmd))
+          throw new ToolError(`Unknown command: ${cmd}`)
+        call.host = s.label
+        call.detail = cmd
+        if (cmd === 'apply' || cmd === 'destroy') {
+          const t = tr(S)
+          await this.approve(t.askChangeTitle, fmt(t.askIac, s.label), `terraform ${cmd}`)
+        }
+        const { finished } = await iac.run(s, cmd)
+        const r = await finished
+        return `exit code: ${r.code ?? 'killed'}\n${r.output}`
+      }
     }
   ]
+
+  private exec(p: Pooled): docker.Exec {
+    return (cmd, ms) => execOn(p.conn.client, cmd, ms)
+  }
+
+  private async runtime(p: Pooled, host: Host, args: Json): Promise<DockerRuntime> {
+    const want = str(args, 'runtime', false)
+    if (want && !isRuntime(want)) throw new ToolError('runtime must be docker or podman')
+    const found = await docker.detectOn(this.exec(p))
+    const rt = want ? found.find((r) => r === want) : found[0]
+    if (!rt) throw new ToolError(fmt(tr(S).noDocker, host.label))
+    return rt
+  }
+}
+
+function summarize(profile: HardeningProfile, r: HardeningResult): string {
+  const rows = profile.steps.map((s) => {
+    const x = r.steps[s.id]
+    return `[${x?.state ?? 'not run'}] ${s.title}${x?.output && x.state !== 'pass' ? `\n    ${x.output.split('\n').join('\n    ')}` : ''}`
+  })
+  const done = profile.steps.filter((s) => r.steps[s.id]?.state === 'pass').length
+  return `${done}/${profile.steps.length} steps pass\n${rows.join('\n')}`
 }
 
 const sftpCall = <T>(fn: (cb: (err: Error | null | undefined, v: T) => void) => void): Promise<T> =>

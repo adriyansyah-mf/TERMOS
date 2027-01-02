@@ -30,6 +30,7 @@ export type View =
   | 'snippets'
   | 'forwards'
   | 'proxmox'
+  | 'hardening'
   | 'knownHosts'
   | 'history'
   | 'sync'
